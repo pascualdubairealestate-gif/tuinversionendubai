@@ -91,6 +91,7 @@
     /* Servicios */
     .amen-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
     .amen-grid img { border-radius: 20px; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+    .amen-video { display: block; border-radius: 20px; width: 100%; max-width: 420px; height: auto; aspect-ratio: 9 / 16; max-height: 82vh; object-fit: cover; margin: 0 auto; background: #0f1b2d; }
     .amen { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
     .amen li { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); font-weight: 600; font-size: 15px; }
     .amen li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); flex: none; }
@@ -374,7 +375,7 @@
             <li>Restaurante y bar</li><li>Comercios y cafeterías</li>
           </ul>
         </div>
-        <img src="/assets/img/the-views/servicios-torres.webp" alt="Ardee Views con su podio, piscina y jardines frente al mar" width="1341" height="1006" loading="lazy" />
+        <video class="amen-video" src="/assets/img/the-views/al-marjan-servicios.mp4" poster="/assets/img/the-views/al-marjan-servicios-poster.jpg" width="720" height="1280" autoplay muted loop playsinline preload="metadata" aria-label="Vídeo de Ardee Views: podio, piscina y jardines frente al mar en Al Marjan Island"></video>
       </div>
     </section>
 
