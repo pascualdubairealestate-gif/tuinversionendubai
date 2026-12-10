@@ -155,6 +155,12 @@ function user_scope() {
   $oc = array_values(array_filter((array) ($u['ocultar'] ?? []), 'is_string'));
   return ($ver || $oc) ? ['ver' => $ver, 'oc' => $oc] : null;
 }
+// Orígenes que puede ver (y poner) el usuario actual; null = todos
+function allowed_origins() {
+  $s = user_scope();
+  if (!$s) return null;
+  return $s['ver'] ?: array_values(array_diff(ORIGENES, $s['oc']));
+}
 function lead_visible($l) {
   $s = user_scope();
   if (!$s) return true;

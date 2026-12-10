@@ -214,7 +214,7 @@ if ($action === 'state') {
   $agencia = $g ? null : ['on' => !empty($cfg['agencia_clave']), 'cola' => count(store_read('agencia_cola', [])), 'ultimo' => $alog[0] ?? null,
     'clave' => !empty($cfg['agencia_clave']) ? '••••' . substr($cfg['agencia_clave'], -4) : ''];
   json_out(['agencia' => $agencia, 'invitado' => is_guest(), 'guest_on' => !$g && !empty($cfg['guest_hash']),
-    'usuario' => $usr ? ['nombre' => $usr['nombre'], 'editar' => !empty($usr['editar'])] : null, 'usuarios' => $g ? [] : public_users()] + array_merge(['leads' => visible_leads(), 'ventas' => visible_sales(), 'hitos' => HITOS, 'stages' => STAGES, 'notify' => $cfg['notify'] ?? '', 'ics' => $cfg['ics'] ?? '', 'feed' => $cfg['feed_key'] ?? '', 'colores' => $cfg['colores'] ?? null, 'evcolores' => (object) store_read('evcolores', []), 'smtp' => $cfg['smtp_user'] ?? '', 'smtp_name' => $cfg['smtp_name'] ?? '', 'smtp_host' => $cfg['smtp_host'] ?? 'smtp.gmail.com', 'smtp_port' => (int) ($cfg['smtp_port'] ?? 465), 'csrf' => csrf()], $g ? ['notify' => '', 'ics' => !empty($cfg['ics']) ? 'oculto' : '', 'feed' => '', 'smtp' => '', 'smtp_name' => '', 'smtp_host' => 'smtp.gmail.com', 'smtp_port' => 465] : []));
+    'usuario' => $usr ? ['nombre' => $usr['nombre'], 'editar' => !empty($usr['editar']), 'origenes' => allowed_origins()] : null, 'usuarios' => $g ? [] : public_users()] + array_merge(['leads' => visible_leads(), 'ventas' => visible_sales(), 'hitos' => HITOS, 'stages' => STAGES, 'notify' => $cfg['notify'] ?? '', 'ics' => $cfg['ics'] ?? '', 'feed' => $cfg['feed_key'] ?? '', 'colores' => $cfg['colores'] ?? null, 'evcolores' => (object) store_read('evcolores', []), 'smtp' => $cfg['smtp_user'] ?? '', 'smtp_name' => $cfg['smtp_name'] ?? '', 'smtp_host' => $cfg['smtp_host'] ?? 'smtp.gmail.com', 'smtp_port' => (int) ($cfg['smtp_port'] ?? 465), 'csrf' => csrf()], $g ? ['notify' => '', 'ics' => !empty($cfg['ics']) ? 'oculto' : '', 'feed' => '', 'smtp' => '', 'smtp_name' => '', 'smtp_host' => 'smtp.gmail.com', 'smtp_port' => 465] : []));
 }
 
 if ($action === 'save' && $method === 'POST') {
@@ -222,7 +222,10 @@ if ($action === 'save' && $method === 'POST') {
   $b = body();
   $patch = is_array($b['patch'] ?? null) ? $b['patch'] : [];
   $id = (string) ($b['id'] ?? '');
-  $lead = with_lock('leads', function () use ($id, $patch) {
+  // Un usuario solo puede poner orígenes que él ve (si no, el contacto le desaparecería)
+  $allowed = allowed_origins();
+  if ($allowed !== null && array_key_exists('origen', $patch) && !in_array((string) $patch['origen'], $allowed, true)) unset($patch['origen']);
+  $lead = with_lock('leads', function () use ($id, $patch, $allowed) {
     $leads = store_read('leads', []);
     foreach ($leads as $i => $l) {
       if ($l['id'] === $id) {
@@ -235,7 +238,7 @@ if ($action === 'save' && $method === 'POST') {
     }
     if ($id !== '') return null;
     $l = blank_lead();
-    $l['origen'] = 'Directo';
+    $l['origen'] = $allowed === null || in_array('Directo', $allowed, true) ? 'Directo' : ($allowed[0] ?? 'Directo');
     $l = apply_patch($l, $patch);
     activity($l, 'Lead creado a mano');
     $leads[] = $l;

@@ -330,7 +330,7 @@
 
   function toolbar(withStage) {
     // Todos los orígenes de la lista, más los que haya en contactos antiguos.
-    var origins = ORIGENES.slice();
+    var origins = myOrigins().slice();
     S.leads.forEach(function (l) { if (l.origen && origins.indexOf(l.origen) < 0) origins.push(l.origen); });
     return '<nav class="toolbar"><input class="search" id="q" type="search" placeholder="Buscar nombre, email, teléfono, proyecto…" value="' + esc(S.q) + '" />' +
       '<label class="sort-by"><span>Ordenar por:</span><select id="f-orden">' + Object.keys(ORDENES).map(function (k) {
@@ -740,7 +740,7 @@
   function openPicker() {
     S.open = "__pick";
     S.dirty = false;
-    var origins = ORIGENES.slice();
+    var origins = myOrigins().slice();
     S.leads.forEach(function (l) { if (l.origen && origins.indexOf(l.origen) < 0) origins.push(l.origen); });
     var people = S.leads.filter(function (l) { return l.email; }).sort(function (a, b) { return up(a.nombre || a.email).localeCompare(up(b.nombre || b.email), "es"); });
     $(".drawer-panel").innerHTML = '<form id="pick-form"><header class="d-head"><h2 id="d-title">Elegir destinatarios</h2><button type="button" class="btn icon" data-close aria-label="Cerrar">✕</button></header>' +
@@ -1149,9 +1149,13 @@
   function field(name, label, val, type, list) {
     return '<label class="f"><span>' + label + '</span><input name="' + name + '" type="' + (type || "text") + '" value="' + esc(val) + '"' + (list ? ' list="dl-' + name + '"' : "") + " /></label>";
   }
+  // Orígenes que se pueden elegir: los que ve el usuario (Isabel: solo Meta) o todos
+  function myOrigins() { return S.usuario && S.usuario.origenes && S.usuario.origenes.length ? ORIGENES.filter(function (o) { return S.usuario.origenes.indexOf(o) > -1; }) : ORIGENES; }
+  function defaultOrigin() { var m = myOrigins(); return m.indexOf("Directo") > -1 ? "Directo" : m[0]; }
   function origenSelect(l) {
-    var cur = l.id ? String(l.origen || "").trim() : "Directo";
-    var opts = cur && ORIGENES.indexOf(cur) < 0 ? [cur].concat(ORIGENES) : ORIGENES;
+    var mine = myOrigins();
+    var cur = l.id ? String(l.origen || "").trim() : defaultOrigin();
+    var opts = cur && mine.indexOf(cur) < 0 ? [cur].concat(mine) : mine;
     return '<label class="f"><span>Origen</span><select name="origen">' + (cur ? "" : '<option value="" selected>Sin origen: elige uno</option>') +
       opts.map(function (o) { return '<option value="' + esc(o) + '"' + (o === cur ? " selected" : "") + ">" + esc(oName(o)) + "</option>"; }).join("") + "</select></label>";
   }
@@ -1168,7 +1172,7 @@
   function openLead(id) {
     var l = id ? leadById(id) : null;
     if (id && !l) return;
-    l = l || { id: "", etapa: "lead", actividad: [], origen: "Directo" };
+    l = l || { id: "", etapa: "lead", actividad: [], origen: defaultOrigin() };
     if (S.gcalOffer && S.gcalOffer !== l.id) S.gcalOffer = "";
     S.open = l.id || "__new";
     S.dirty = false;
