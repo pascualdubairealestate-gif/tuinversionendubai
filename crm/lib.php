@@ -146,11 +146,24 @@ function current_user() {
 function is_owner() { crm_session(); return empty($_SESSION['guest']) && empty($_SESSION['uid']); }
 function can_write() { if (is_guest()) return false; $u = current_user(); return !$u || !empty($u['editar']); }
 // Orígenes que este usuario no puede ver (p. ej. «Referido»)
-function hidden_origins() { $u = current_user(); return $u ? array_values(array_filter((array) ($u['ocultar'] ?? []), 'is_string')) : []; }
-function lead_visible($l) { $h = hidden_origins(); return !$h || !in_array((string) ($l['origen'] ?? ''), $h, true); }
+// Qué contactos ve un usuario: «ver» = solo estos orígenes (los demás, y los que no tienen origen, quedan ocultos).
+// «ocultar» = todos menos estos (accesos antiguos). Sin ninguno de los dos: ve todos.
+function user_scope() {
+  $u = current_user();
+  if (!$u) return null;
+  $ver = array_values(array_filter((array) ($u['ver'] ?? []), 'is_string'));
+  $oc = array_values(array_filter((array) ($u['ocultar'] ?? []), 'is_string'));
+  return ($ver || $oc) ? ['ver' => $ver, 'oc' => $oc] : null;
+}
+function lead_visible($l) {
+  $s = user_scope();
+  if (!$s) return true;
+  $o = (string) ($l['origen'] ?? '');
+  return $s['ver'] ? in_array($o, $s['ver'], true) : !in_array($o, $s['oc'], true);
+}
 function visible_leads() { return array_values(array_filter(store_read('leads', []), 'lead_visible')); }
 function hidden_lead_ids() {
-  if (!hidden_origins()) return [];
+  if (!user_scope()) return [];
   $ids = [];
   foreach (store_read('leads', []) as $l) if (!lead_visible($l)) $ids[] = $l['id'];
   return $ids;
@@ -159,7 +172,7 @@ function visible_sales() { $h = hidden_lead_ids(); return array_values(array_fil
 function visible_docs(array $docs) { $h = hidden_lead_ids(); return array_values(array_filter($docs, function ($d) use ($h) { return !in_array($d['lead'] ?? '', $h, true); })); }
 function lead_id_hidden($id) { return $id !== '' && in_array($id, hidden_lead_ids(), true); }
 function public_users() {
-  return array_map(function ($u) { return ['id' => $u['id'], 'nombre' => $u['nombre'], 'editar' => !empty($u['editar']), 'ocultar' => array_values((array) ($u['ocultar'] ?? [])), 'creado' => $u['creado'] ?? '']; }, users());
+  return array_map(function ($u) { return ['id' => $u['id'], 'nombre' => $u['nombre'], 'editar' => !empty($u['editar']), 'ver' => array_values((array) ($u['ver'] ?? [])), 'ocultar' => array_values((array) ($u['ocultar'] ?? [])), 'creado' => $u['creado'] ?? '']; }, users());
 }
 // ¿Esta contraseña ya la usa otra persona? (cada acceso necesita la suya)
 function password_taken($pass, $exceptId = '') {

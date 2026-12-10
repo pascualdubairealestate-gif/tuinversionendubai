@@ -329,10 +329,11 @@ if ($action === 'settings' && $method === 'POST') {
       if (mb_strlen($n) < 2) return ['error' => 'Escribe el nombre de la persona'];
       if (strlen($p) < 8) return ['error' => 'La contraseña necesita al menos 8 caracteres'];
       if (password_taken($p)) return ['error' => 'Esa contraseña ya la usa otro acceso: elige otra'];
-      $oc = array_slice(array_values(array_unique(array_filter(array_map(function ($o) { return cut($o, 40); }, (array) ($b['user_add']['ocultar'] ?? []))))), 0, 20);
+      $ver = array_slice(array_values(array_unique(array_filter(array_map(function ($o) { return cut($o, 40); }, (array) ($b['user_add']['ver'] ?? []))))), 0, 20);
+      if (!$ver) return ['error' => 'Marca al menos un origen que pueda ver'];
       $cfg['users'] = $cfg['users'] ?? [];
       $cfg['users'][] = ['id' => 'u' . bin2hex(random_bytes(6)), 'nombre' => $n, 'hash' => password_hash($p, PASSWORD_DEFAULT), 'v' => bin2hex(random_bytes(8)),
-        'editar' => !empty($b['user_add']['editar']), 'ocultar' => $oc, 'creado' => now_iso()];
+        'editar' => !empty($b['user_add']['editar']), 'ver' => $ver, 'creado' => now_iso()];
     }
     if (!empty($b['user_upd']) && is_array($b['user_upd'])) {
       $uid = (string) ($b['user_upd']['id'] ?? '');
@@ -344,7 +345,11 @@ if ($action === 'settings' && $method === 'POST') {
           $cfg['users'][$i]['hash'] = password_hash($p, PASSWORD_DEFAULT);
         }
         if (array_key_exists('editar', $b['user_upd'])) $cfg['users'][$i]['editar'] = !empty($b['user_upd']['editar']);
-        if (array_key_exists('ocultar', $b['user_upd'])) $cfg['users'][$i]['ocultar'] = array_slice(array_values(array_unique(array_filter(array_map(function ($o) { return cut($o, 40); }, (array) $b['user_upd']['ocultar'])))), 0, 20);
+        if (array_key_exists('ver', $b['user_upd'])) {
+          $ver = array_slice(array_values(array_unique(array_filter(array_map(function ($o) { return cut($o, 40); }, (array) $b['user_upd']['ver'])))), 0, 20);
+          if (!$ver) return ['error' => 'Marca al menos un origen que pueda ver'];
+          $cfg['users'][$i]['ver'] = $ver; unset($cfg['users'][$i]['ocultar']);
+        }
         $cfg['users'][$i]['v'] = bin2hex(random_bytes(8)); // cierra su sesión para que entre con lo nuevo
       }
     }

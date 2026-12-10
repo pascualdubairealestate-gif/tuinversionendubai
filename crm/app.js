@@ -1324,29 +1324,31 @@
   }
 
   // Ajustes: personas con su propio acceso (nombre, contraseña, si puede editar y qué orígenes no ve)
+  // Orígenes que ve un usuario (los accesos antiguos guardaban los que NO ve)
+  function seesOf(u) { return u.ver && u.ver.length ? u.ver : ORIGENES.filter(function (o) { return (u.ocultar || []).indexOf(o) < 0; }); }
   function usersBox() {
     var U = S.usuarios || [];
     var origenes = function (sel, pre) {
       return '<div class="u-orig">' + ORIGENES.map(function (o) {
-        return '<label class="chk"><input type="checkbox" name="' + pre + 'ocultar" value="' + esc(o) + '"' + (sel.indexOf(o) > -1 ? " checked" : "") + " /> " + esc(oName(o)) + "</label>";
+        return '<label class="chk"><input type="checkbox" name="' + pre + 'ver" value="' + esc(o) + '"' + (sel.indexOf(o) > -1 ? " checked" : "") + " /> " + esc(oName(o)) + "</label>";
       }).join("") + "</div>";
     };
-    return '<div class="box"><h3>Usuarios</h3><p class="muted small">Personas que entran al CRM con su propia contraseña (por la misma página que tú). Puedes ocultarles los contactos de algunos orígenes: tampoco verán sus ventas ni sus documentos. No ven Ajustes ni pueden enviar correos desde tu buzón.</p>' +
+    return '<div class="box"><h3>Usuarios</h3><p class="muted small">Personas que entran al CRM con su propia contraseña (por la misma página que tú). Eliges de qué orígenes ve los contactos: los demás no le aparecen, ni sus ventas ni sus documentos. No ven Ajustes ni pueden enviar correos desde tu buzón.</p>' +
       (U.length ? '<ul class="u-list">' + U.map(function (u) {
         return '<li data-user="' + esc(u.id) + '"><div><b>' + esc(u.nombre) + "</b><small>" + (u.editar ? "Puede editar" : "Solo ver") +
-          (u.ocultar && u.ocultar.length ? " · no ve: " + esc(u.ocultar.map(oName).join(", ")) : " · ve todos los contactos") + "</small></div>" +
+          (seesOf(u).length < ORIGENES.length ? " · solo ve: " + esc(seesOf(u).map(oName).join(", ")) : " · ve todos los contactos") + "</small></div>" +
           '<button type="button" class="btn ghost sm" data-act="user-edit">Cambiar</button><button type="button" class="btn icon sm danger" data-act="user-del" aria-label="Quitar acceso" title="Quitar acceso">✕</button>' +
           (S.userEdit === u.id ? '<form class="u-form" id="user-upd-form"><input type="hidden" name="uid" value="' + esc(u.id) + '" />' +
             '<label class="f"><span>Nueva contraseña (déjala vacía para no cambiarla)</span><input name="pass" type="text" minlength="8" autocomplete="off" spellcheck="false" data-lpignore="true" /></label>' +
             '<label class="chk"><input type="checkbox" name="editar"' + (u.editar ? " checked" : "") + " /> Puede crear y editar contactos, ventas y documentos</label>" +
-            '<p class="muted small">No verá los contactos de estos orígenes:</p>' + origenes(u.ocultar || [], "") +
+            '<p class="muted small">Verá los contactos de estos orígenes:</p>' + origenes(seesOf(u), "") +
             '<div class="quick"><button class="btn primary sm" type="submit">Guardar</button><button class="btn ghost sm" type="button" data-act="user-edit">Cancelar</button></div></form>' : "") + "</li>";
       }).join("") + "</ul>" : '<p class="small">Aún no hay usuarios.</p>') +
       '<form class="u-form" id="user-add-form"><h4>Nuevo usuario</h4>' +
       '<div class="grid"><label class="f"><span>Nombre</span><input name="nombre" required maxlength="60" placeholder="Isabel López" /></label>' +
       '<label class="f"><span>Contraseña (mín. 8)</span><input name="pass" type="text" minlength="8" required autocomplete="off" spellcheck="false" data-lpignore="true" /></label></div>' +
       '<label class="chk"><input type="checkbox" name="editar" /> Puede crear y editar contactos, ventas y documentos (si no, solo ver)</label>' +
-      '<p class="muted small">No verá los contactos de estos orígenes:</p>' + origenes(["Referido"], "") +
+      '<p class="muted small">Verá los contactos de estos orígenes:</p>' + origenes(ORIGENES, "") +
       '<button class="btn primary" type="submit">Crear acceso</button></form></div>';
   }
 
@@ -1978,10 +1980,11 @@
     if (f.classList.contains("set-form")) { e.preventDefault(); submitSettings(f); }
     if (fid === "user-add-form" || fid === "user-upd-form") {
       e.preventDefault();
-      var oc = $$("input[name=ocultar]:checked", f).map(function (x) { return x.value; });
+      var oc = $$("input[name=ver]:checked", f).map(function (x) { return x.value; });
+      if (!oc.length) { toast("Marca al menos un origen que pueda ver", true); return; }
       var body = fid === "user-add-form"
-        ? { user_add: { nombre: f.elements.nombre.value.trim(), pass: f.elements.pass.value, editar: f.elements.editar.checked, ocultar: oc } }
-        : { user_upd: { id: f.elements.uid.value, pass: f.elements.pass.value, editar: f.elements.editar.checked, ocultar: oc } };
+        ? { user_add: { nombre: f.elements.nombre.value.trim(), pass: f.elements.pass.value, editar: f.elements.editar.checked, ver: oc } }
+        : { user_upd: { id: f.elements.uid.value, pass: f.elements.pass.value, editar: f.elements.editar.checked, ver: oc } };
       api("settings", body).then(function (j) {
         S.csrf = j.csrf || S.csrf; S.usuarios = j.usuarios || S.usuarios; S.userEdit = ""; S.dirty = false; openSettings();
         toast(fid === "user-add-form" ? "Acceso creado. Pásale la dirección del CRM y su contraseña." : "Cambios guardados. Tendrá que volver a entrar.");
