@@ -18,7 +18,7 @@
     opportunity: "Proyecto concreto / reserva",
     customer: "Ha comprado",
     nurturing: "Aún no: seguir en contacto",
-    discarded: "Descartado: no sigue adelante"
+    discarded: "No sigue adelante"
   };
   var ORIGENES = ["Web", "Formulario", "Meta", "YouTube", "Referido", "Directo"];
   // Cómo se ve cada origen en pantalla (el valor guardado sigue siendo el corto)
@@ -229,7 +229,7 @@
     return '<section class="stats">' + [
       ["Contactos", L.length, ""],
       ["Nuevos esta semana", nuevos, ""],
-      ["En negociación", money(abierto), "Qualified + Opportunity", money(Math.round(abierto * 0.04))],
+      ["En negociación", money(abierto), "Cualificado + Oportunidad", money(Math.round(abierto * 0.04))],
       ["Clientes", clientes, conv + "% de conversión"]
     ].map(function (s) {
       return '<div class="stat"><span>' + s[0] + "</span><b>" + esc(s[1]) + "</b>" + (s[2] ? "<small>" + esc(s[2]) + "</small>" : "") +
@@ -639,7 +639,7 @@
     }).catch(function (e) { toast(e.message, true); btn.disabled = false; });
   }
 
-  // Guarda la venta y, si hace falta, avanza al cliente: con venta → Opportunity; con SPA firmado → Customer.
+  // Guarda la venta y, si hace falta, avanza al cliente: con venta → Oportunidad; con SPA firmado → Cliente.
   function saveSale(id, data) {
     return api("sale_save", { id: id, data: data }).then(function (j) {
       var v = j.venta, i = S.ventas.findIndex(function (x) { return x.id === v.id; });

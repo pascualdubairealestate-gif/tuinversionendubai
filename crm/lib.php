@@ -8,11 +8,11 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_co
 
 const STAGES = [
   'lead'        => 'Lead',
-  'qualified'   => 'Qualified',
-  'opportunity' => 'Opportunity',
-  'customer'    => 'Customer',
-  'nurturing'   => 'Nurturing',
-  'discarded'   => 'Discarded',
+  'qualified'   => 'Cualificado',
+  'opportunity' => 'Oportunidad',
+  'customer'    => 'Cliente',
+  'nurturing'   => 'Luchándolo',
+  'discarded'   => 'Perdido o Descartado',
 ];
 const FIELDS = [
   'nombre' => 120, 'email' => 160, 'telefono' => 40, 'pais' => 60, 'origen' => 60,
