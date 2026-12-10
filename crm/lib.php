@@ -125,6 +125,8 @@ function authed() {
   crm_session();
   $cfg = config();
   if (empty($_SESSION['ok'])) return false;
+  // Usuario con su propia contraseña: su sesión depende de su versión (si cambias su contraseña o lo borras, se cierra).
+  if (!empty($_SESSION['uid'])) { $u = current_user(); return $u && !empty($u['v']) && hash_equals($u['v'], (string) ($_SESSION['v'] ?? '')); }
   // Invitado: su sesión depende de la contraseña de invitado (si la cambias o la quitas, se cierra).
   $key = !empty($_SESSION['guest']) ? ($cfg['gv'] ?? '') : ($cfg['v'] ?? '');
   if (!empty($_SESSION['guest']) && empty($cfg['guest_hash'])) return false;
@@ -132,12 +134,49 @@ function authed() {
 }
 function is_guest() { crm_session(); return !empty($_SESSION['guest']); }
 
-function login_session($guest = false) {
+/* ---------- Usuarios (accesos con nombre y contraseña propia) ---------- */
+function users() { $u = config()['users'] ?? []; return is_array($u) ? $u : []; }
+function current_user() {
+  crm_session();
+  $id = (string) ($_SESSION['uid'] ?? '');
+  if ($id === '') return null;
+  foreach (users() as $u) if (($u['id'] ?? '') === $id) return $u;
+  return null;
+}
+function is_owner() { crm_session(); return empty($_SESSION['guest']) && empty($_SESSION['uid']); }
+function can_write() { if (is_guest()) return false; $u = current_user(); return !$u || !empty($u['editar']); }
+// Orígenes que este usuario no puede ver (p. ej. «Referido»)
+function hidden_origins() { $u = current_user(); return $u ? array_values(array_filter((array) ($u['ocultar'] ?? []), 'is_string')) : []; }
+function lead_visible($l) { $h = hidden_origins(); return !$h || !in_array((string) ($l['origen'] ?? ''), $h, true); }
+function visible_leads() { return array_values(array_filter(store_read('leads', []), 'lead_visible')); }
+function hidden_lead_ids() {
+  if (!hidden_origins()) return [];
+  $ids = [];
+  foreach (store_read('leads', []) as $l) if (!lead_visible($l)) $ids[] = $l['id'];
+  return $ids;
+}
+function visible_sales() { $h = hidden_lead_ids(); return array_values(array_filter(store_read('ventas', []), function ($v) use ($h) { return !in_array($v['lead'] ?? '', $h, true); })); }
+function visible_docs(array $docs) { $h = hidden_lead_ids(); return array_values(array_filter($docs, function ($d) use ($h) { return !in_array($d['lead'] ?? '', $h, true); })); }
+function lead_id_hidden($id) { return $id !== '' && in_array($id, hidden_lead_ids(), true); }
+function public_users() {
+  return array_map(function ($u) { return ['id' => $u['id'], 'nombre' => $u['nombre'], 'editar' => !empty($u['editar']), 'ocultar' => array_values((array) ($u['ocultar'] ?? [])), 'creado' => $u['creado'] ?? '']; }, users());
+}
+// ¿Esta contraseña ya la usa otra persona? (cada acceso necesita la suya)
+function password_taken($pass, $exceptId = '') {
+  $cfg = config();
+  if (!empty($cfg['hash']) && password_verify($pass, $cfg['hash'])) return true;
+  if (!empty($cfg['guest_hash']) && password_verify($pass, $cfg['guest_hash'])) return true;
+  foreach (users() as $u) if ($u['id'] !== $exceptId && password_verify($pass, $u['hash'])) return true;
+  return false;
+}
+
+function login_session($guest = false, $user = null) {
   crm_session();
   session_regenerate_id(true);
   $_SESSION['ok'] = 1;
   $_SESSION['guest'] = $guest ? 1 : 0;
-  $_SESSION['v'] = $guest ? config()['gv'] : config()['v'];
+  $_SESSION['uid'] = $user ? $user['id'] : '';
+  $_SESSION['v'] = $user ? $user['v'] : ($guest ? config()['gv'] : config()['v']);
   $_SESSION['csrf'] = bin2hex(random_bytes(16));
 }
 

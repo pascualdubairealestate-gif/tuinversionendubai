@@ -18,10 +18,17 @@ function body() {
 function require_auth($write = true) {
   if (!authed()) json_out(['error' => 'auth'], 401);
   if ($write && is_guest()) json_out(['error' => 'Modo invitado: puedes verlo todo, pero no modificar nada.'], 403);
+  if ($write && !can_write()) json_out(['error' => 'Tu acceso es de solo lectura.'], 403);
   if ($write) {
     $t = $_SERVER['HTTP_X_CSRF'] ?? '';
     if (!$t || !hash_equals(csrf(), $t)) json_out(['error' => 'csrf'], 403);
   }
+}
+
+// Solo para ti (Ajustes, correo desde tu buzón, reenvío a la agencia…)
+function require_owner($write = true) {
+  require_auth($write);
+  if (!is_owner()) json_out(['error' => 'Solo Pascual puede hacer esto.'], 403);
 }
 
 /* ---------- Calendario de seguimientos para suscribirse desde Google Calendar ---------- */
@@ -194,11 +201,13 @@ if ($action === 'state') {
   if (in_array('Manual', array_column(store_read('leads', []), 'origen'), true)) {
     with_lock('leads', function () { $ls = store_read('leads', []); foreach ($ls as &$l) if (($l['origen'] ?? '') === 'Manual') $l['origen'] = 'Directo'; unset($l); store_write('leads', $ls); });
   }
-  $g = is_guest();
+  $g = is_guest() || !is_owner(); // invitado o usuario: sin datos privados de Ajustes
+  $usr = current_user();
   $alog = store_read('agencia_log', []);
   $agencia = $g ? null : ['on' => !empty($cfg['agencia_clave']), 'cola' => count(store_read('agencia_cola', [])), 'ultimo' => $alog[0] ?? null,
     'clave' => !empty($cfg['agencia_clave']) ? '••••' . substr($cfg['agencia_clave'], -4) : ''];
-  json_out(['agencia' => $agencia, 'invitado' => $g, 'guest_on' => !$g && !empty($cfg['guest_hash'])] + array_merge(['leads' => store_read('leads', []), 'ventas' => store_read('ventas', []), 'hitos' => HITOS, 'stages' => STAGES, 'notify' => $cfg['notify'] ?? '', 'ics' => $cfg['ics'] ?? '', 'feed' => $cfg['feed_key'] ?? '', 'colores' => $cfg['colores'] ?? null, 'evcolores' => (object) store_read('evcolores', []), 'smtp' => $cfg['smtp_user'] ?? '', 'smtp_name' => $cfg['smtp_name'] ?? '', 'smtp_host' => $cfg['smtp_host'] ?? 'smtp.gmail.com', 'smtp_port' => (int) ($cfg['smtp_port'] ?? 465), 'csrf' => csrf()], $g ? ['notify' => '', 'ics' => !empty($cfg['ics']) ? 'oculto' : '', 'feed' => '', 'smtp' => '', 'smtp_name' => '', 'smtp_host' => 'smtp.gmail.com', 'smtp_port' => 465] : []));
+  json_out(['agencia' => $agencia, 'invitado' => is_guest(), 'guest_on' => !$g && !empty($cfg['guest_hash']),
+    'usuario' => $usr ? ['nombre' => $usr['nombre'], 'editar' => !empty($usr['editar'])] : null, 'usuarios' => $g ? [] : public_users()] + array_merge(['leads' => visible_leads(), 'ventas' => visible_sales(), 'hitos' => HITOS, 'stages' => STAGES, 'notify' => $cfg['notify'] ?? '', 'ics' => $cfg['ics'] ?? '', 'feed' => $cfg['feed_key'] ?? '', 'colores' => $cfg['colores'] ?? null, 'evcolores' => (object) store_read('evcolores', []), 'smtp' => $cfg['smtp_user'] ?? '', 'smtp_name' => $cfg['smtp_name'] ?? '', 'smtp_host' => $cfg['smtp_host'] ?? 'smtp.gmail.com', 'smtp_port' => (int) ($cfg['smtp_port'] ?? 465), 'csrf' => csrf()], $g ? ['notify' => '', 'ics' => !empty($cfg['ics']) ? 'oculto' : '', 'feed' => '', 'smtp' => '', 'smtp_name' => '', 'smtp_host' => 'smtp.gmail.com', 'smtp_port' => 465] : []));
 }
 
 if ($action === 'save' && $method === 'POST') {
@@ -210,6 +219,7 @@ if ($action === 'save' && $method === 'POST') {
     $leads = store_read('leads', []);
     foreach ($leads as $i => $l) {
       if ($l['id'] === $id) {
+        if (!lead_visible($l)) return null;
         $leads[$i] = apply_patch($l, $patch);
         unset($leads[$i]['nuevo']);
         store_write('leads', $leads);
@@ -234,7 +244,7 @@ if ($action === 'seen' && $method === 'POST') {
   $id = (string) (body()['id'] ?? '');
   with_lock('leads', function () use ($id) {
     $leads = store_read('leads', []);
-    foreach ($leads as $i => $l) if ($l['id'] === $id && !empty($l['nuevo'])) { unset($leads[$i]['nuevo']); store_write('leads', $leads); }
+    foreach ($leads as $i => $l) if ($l['id'] === $id && !empty($l['nuevo']) && lead_visible($l)) { unset($leads[$i]['nuevo']); store_write('leads', $leads); }
   });
   json_out(['ok' => true]);
 }
@@ -244,13 +254,13 @@ if ($action === 'delete' && $method === 'POST') {
   $id = (string) (body()['id'] ?? '');
   with_lock('leads', function () use ($id) {
     $leads = store_read('leads', []);
-    store_write('leads', array_values(array_filter($leads, function ($l) use ($id) { return $l['id'] !== $id; })));
+    store_write('leads', array_values(array_filter($leads, function ($l) use ($id) { return $l['id'] !== $id || !lead_visible($l); })));
   });
   json_out(['ok' => true]);
 }
 
 if ($action === 'settings' && $method === 'POST') {
-  require_auth();
+  require_owner();
   $b = body();
   $res = with_lock('config', function () use ($b) {
     $cfg = config();
@@ -306,11 +316,41 @@ if ($action === 'settings' && $method === 'POST') {
       $cfg['agencia_clave'] = $k;
     }
     if (!empty($b['agencia_off'])) unset($cfg['agencia_clave']);
+    // Usuarios con acceso propio
+    if (!empty($b['user_add']) && is_array($b['user_add'])) {
+      $n = cut($b['user_add']['nombre'] ?? '', 60); $p = (string) ($b['user_add']['pass'] ?? '');
+      if (mb_strlen($n) < 2) return ['error' => 'Escribe el nombre de la persona'];
+      if (strlen($p) < 8) return ['error' => 'La contraseña necesita al menos 8 caracteres'];
+      if (password_taken($p)) return ['error' => 'Esa contraseña ya la usa otro acceso: elige otra'];
+      $oc = array_slice(array_values(array_unique(array_filter(array_map(function ($o) { return cut($o, 40); }, (array) ($b['user_add']['ocultar'] ?? []))))), 0, 20);
+      $cfg['users'] = $cfg['users'] ?? [];
+      $cfg['users'][] = ['id' => 'u' . bin2hex(random_bytes(6)), 'nombre' => $n, 'hash' => password_hash($p, PASSWORD_DEFAULT), 'v' => bin2hex(random_bytes(8)),
+        'editar' => !empty($b['user_add']['editar']), 'ocultar' => $oc, 'creado' => now_iso()];
+    }
+    if (!empty($b['user_upd']) && is_array($b['user_upd'])) {
+      $uid = (string) ($b['user_upd']['id'] ?? '');
+      foreach ($cfg['users'] ?? [] as $i => $u) if ($u['id'] === $uid) {
+        if (array_key_exists('pass', $b['user_upd']) && (string) $b['user_upd']['pass'] !== '') {
+          $p = (string) $b['user_upd']['pass'];
+          if (strlen($p) < 8) return ['error' => 'La contraseña necesita al menos 8 caracteres'];
+          if (password_taken($p, $uid)) return ['error' => 'Esa contraseña ya la usa otro acceso: elige otra'];
+          $cfg['users'][$i]['hash'] = password_hash($p, PASSWORD_DEFAULT);
+        }
+        if (array_key_exists('editar', $b['user_upd'])) $cfg['users'][$i]['editar'] = !empty($b['user_upd']['editar']);
+        if (array_key_exists('ocultar', $b['user_upd'])) $cfg['users'][$i]['ocultar'] = array_slice(array_values(array_unique(array_filter(array_map(function ($o) { return cut($o, 40); }, (array) $b['user_upd']['ocultar'])))), 0, 20);
+        $cfg['users'][$i]['v'] = bin2hex(random_bytes(8)); // cierra su sesión para que entre con lo nuevo
+      }
+    }
+    if (!empty($b['user_del'])) {
+      $uid = (string) $b['user_del'];
+      $cfg['users'] = array_values(array_filter($cfg['users'] ?? [], function ($u) use ($uid) { return $u['id'] !== $uid; }));
+    }
     // Acceso de invitado (solo lectura)
     if (!empty($b['guest_pass'])) {
       $g = (string) $b['guest_pass'];
       if (strlen($g) < 8) return ['error' => 'La contraseña de invitado necesita al menos 8 caracteres'];
       if (password_verify($g, $cfg['hash'])) return ['error' => 'La contraseña de invitado no puede ser la misma que la tuya'];
+      foreach ($cfg['users'] ?? [] as $u) if (password_verify($g, $u['hash'])) return ['error' => 'Esa contraseña ya la usa otro acceso: elige otra'];
       $cfg['guest_hash'] = password_hash($g, PASSWORD_DEFAULT);
       $cfg['gv'] = bin2hex(random_bytes(8)); // cierra las sesiones de invitado anteriores
     }
@@ -318,6 +358,7 @@ if ($action === 'settings' && $method === 'POST') {
     if (!empty($b['nueva'])) {
       if (!password_verify((string) ($b['actual'] ?? ''), $cfg['hash'])) return ['error' => 'La contraseña actual no es correcta'];
       if (!empty($cfg['guest_hash']) && password_verify((string) $b['nueva'], $cfg['guest_hash'])) return ['error' => 'Tu contraseña no puede ser la misma que la de invitado'];
+      foreach ($cfg['users'] ?? [] as $u) if (password_verify((string) $b['nueva'], $u['hash'])) return ['error' => 'Esa contraseña ya la usa otro acceso: elige otra'];
       if (strlen((string) $b['nueva']) < 10) return ['error' => 'La nueva contraseña necesita al menos 10 caracteres'];
       $cfg['hash'] = password_hash((string) $b['nueva'], PASSWORD_DEFAULT);
       $cfg['v'] = bin2hex(random_bytes(8)); // cierra las demás sesiones
@@ -326,11 +367,11 @@ if ($action === 'settings' && $method === 'POST') {
     return ['ok' => true];
   });
   if (!empty($res['ok']) && !empty($b['nueva'])) login_session();
-  json_out($res + ['csrf' => csrf(), 'feed' => config()['feed_key'] ?? '', 'guest_on' => !empty(config()['guest_hash'])], empty($res['ok']) ? 422 : 200);
+  json_out($res + ['csrf' => csrf(), 'feed' => config()['feed_key'] ?? '', 'guest_on' => !empty(config()['guest_hash']), 'usuarios' => public_users()], empty($res['ok']) ? 422 : 200);
 }
 
 if ($action === 'agencia_flush' && $method === 'POST') {
-  require_auth();
+  require_owner();
   @set_time_limit(120);
   $n = agencia_flush(15);
   $alog = store_read('agencia_log', []);
@@ -339,13 +380,13 @@ if ($action === 'agencia_flush' && $method === 'POST') {
 
 if ($action === 'export') {
   require_auth(false);
-  $leads = store_read('leads', []);
+  $leads = visible_leads();
   $fmt = $_GET['fmt'] ?? 'csv';
   $stamp = date('Y-m-d');
   if ($fmt === 'json') {
     header('Content-Type: application/json; charset=utf-8');
     header("Content-Disposition: attachment; filename=\"crm-copia-$stamp.json\"");
-    echo json_encode(['contactos' => $leads, 'ventas' => store_read('ventas', []), 'busquedas' => store_read('prospectos', [])], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    echo json_encode(['contactos' => $leads, 'ventas' => visible_sales(), 'busquedas' => store_read('prospectos', [])], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
     exit;
   }
   $onlyNl = ($_GET['solo'] ?? '') === 'boletin';
@@ -415,7 +456,7 @@ if ($action === 'tpl_save' && $method === 'POST') {
 
 /* ---------- Enviar correo desde el CRM ---------- */
 if ($action === 'mail_send' && $method === 'POST') {
-  require_auth();
+  require_owner();
   $b = body();
   $cfg = config();
   $to = strtolower(cut($b['to'] ?? '', 160));
@@ -472,12 +513,14 @@ if ($action === 'sale_save' && $method === 'POST') {
   $res = with_lock('ventas', function () use ($b, $id, $d) {
     $list = store_read('ventas', []);
     if (!empty($b['borrar'])) {
-      $list = array_values(array_filter($list, function ($v) use ($id) { return $v['id'] !== $id; }));
+      $list = array_values(array_filter($list, function ($v) use ($id) { return $v['id'] !== $id || lead_id_hidden($v['lead'] ?? ''); }));
       store_write('ventas', $list);
       return ['ok' => true];
     }
     $idx = null;
     foreach ($list as $i => $v) if ($v['id'] === $id) $idx = $i;
+    if ($idx !== null && lead_id_hidden($list[$idx]['lead'] ?? '')) return null;
+    if (lead_id_hidden((string) ($d['lead'] ?? ''))) return null;
     if ($id !== '' && $idx === null) return null;
     $v = $idx === null ? ['id' => 'v' . substr(new_id(), 1), 'creado' => now_iso(), 'hitos' => []] : $list[$idx];
     foreach (SALE_FIELDS as $f => $max) if (array_key_exists($f, $d)) $v[$f] = cut($d[$f], $max);
@@ -511,7 +554,7 @@ if ($action === 'docs') {
     if ($changed) store_write('docs', $d);
     return $d;
   });
-  json_out(['docs' => $docs, 'carpetas' => $folders]);
+  json_out(['docs' => visible_docs($docs), 'carpetas' => $folders]);
 }
 
 if ($action === 'upload' && $method === 'POST') {
@@ -520,6 +563,7 @@ if ($action === 'upload' && $method === 'POST') {
   if (!$f || $f['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
     json_out(['error' => ($f && in_array($f['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) ? 'Archivo demasiado grande' : 'No se pudo subir el archivo'], 422);
   }
+  if (lead_id_hidden(cut($_POST['lead'] ?? '', 40))) json_out(['error' => 'no existe'], 404);
   $name = cut(basename(str_replace('\\', '/', $f['name'])), 160);
   $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
   if (!in_array($ext, DOC_EXT, true)) json_out(['error' => 'Tipo de archivo no permitido (.' . $ext . ')'], 422);
@@ -547,7 +591,7 @@ if ($action === 'folders_save' && $method === 'POST') {
     store_write('docs', $d);
     return $d;
   });
-  json_out(['carpetas' => $list, 'docs' => $docs]);
+  json_out(['carpetas' => $list, 'docs' => visible_docs($docs)]);
 }
 
 if ($action === 'doc_update' && $method === 'POST') {
@@ -557,7 +601,8 @@ if ($action === 'doc_update' && $method === 'POST') {
   $list = with_lock('docs', function () use ($b, $id) {
     $d = store_read('docs', []);
     foreach ($d as $i => $x) {
-      if ($x['id'] !== $id) continue;
+      if ($x['id'] !== $id || lead_id_hidden($x['lead'] ?? '')) continue;
+      if (array_key_exists('lead', $b) && lead_id_hidden((string) $b['lead'])) continue;
       if (!empty($b['borrar'])) { @unlink(docs_dir() . '/' . $x['id']); unset($d[$i]); }
       else {
         if (array_key_exists('lead', $b)) $d[$i]['lead'] = cut($b['lead'], 40);
@@ -569,14 +614,14 @@ if ($action === 'doc_update' && $method === 'POST') {
     store_write('docs', $d);
     return $d;
   });
-  json_out(['docs' => $list]);
+  json_out(['docs' => visible_docs($list)]);
 }
 
 if ($action === 'doc') {
   require_auth(false);
   $id = (string) ($_GET['id'] ?? '');
   foreach (store_read('docs', []) as $x) {
-    if ($x['id'] !== $id || !preg_match('/^d[0-9a-f]{16}$/', $id)) continue;
+    if ($x['id'] !== $id || !preg_match('/^d[0-9a-f]{16}$/', $id) || lead_id_hidden($x['lead'] ?? '')) continue;
     $path = docs_dir() . '/' . $id;
     if (!is_file($path)) break;
     $types = ['pdf' => 'application/pdf', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'mp4' => 'video/mp4', 'txt' => 'text/plain; charset=utf-8'];
@@ -734,7 +779,7 @@ if ($action === 'prospect_lead' && $method === 'POST') {
     store_write('prospectos', $list);
     return $list;
   });
-  json_out(['prospectos' => $list, 'lead' => $lead, 'leads' => store_read('leads', [])]);
+  json_out(['prospectos' => $list, 'lead' => lead_visible($lead) ? $lead : null, 'leads' => visible_leads()]);
 }
 
 json_out(['error' => 'acción desconocida'], 404);

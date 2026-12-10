@@ -129,9 +129,9 @@
   }
 
   function api(action, data, isForm) {
-    if (S.invitado && data !== undefined) {
+    if (S.soloLectura && data !== undefined) {
       if (action === "seen") return Promise.resolve({ ok: true });
-      return Promise.reject(new Error("Modo invitado: puedes verlo todo, pero no modificar nada."));
+      return Promise.reject(new Error(S.invitado ? "Modo invitado: puedes verlo todo, pero no modificar nada." : "Tu acceso es de solo lectura."));
     }
     var opts = { credentials: "same-origin" };
     if (data !== undefined) {
@@ -165,7 +165,11 @@
         S.agenciaTried = true;
         api("agencia_flush", {}).then(function (k) { S.agencia.cola = k.cola; S.agencia.ultimo = k.ultimo || S.agencia.ultimo; }, function () {});
       }
-      if (S.invitado) guestMode();
+      S.usuario = j.usuario || null; S.usuarios = j.usuarios || [];
+      S.soloLectura = S.invitado || !!(S.usuario && !S.usuario.editar);
+      if (S.invitado) guestMode("👁 Invitado · solo lectura");
+      else if (S.usuario && !S.usuario.editar) guestMode("👤 " + S.usuario.nombre + " · solo lectura");
+      else if (S.usuario) userMode();
       S.ics = j.ics || "";
       S.feed = j.feed || "";
       S.colores = j.colores || DEFAULT_COLORES;
@@ -240,7 +244,7 @@
     var dateTxt = t.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
 
     $("#main").innerHTML =
-      '<div class="hello"><h2>' + greeting() + ", Pascual</h2><p>" + esc(dateTxt.charAt(0).toUpperCase() + dateTxt.slice(1)) + "</p></div>" +
+      '<div class="hello"><h2>' + greeting() + ", " + esc(S.usuario ? S.usuario.nombre.split(" ")[0] : "Pascual") + "</h2><p>" + esc(dateTxt.charAt(0).toUpperCase() + dateTxt.slice(1)) + "</p></div>" +
       '<div class="home-grid">' +
       '<section class="panel tasks"><header class="panel-h"><h3>Tareas pendientes</h3>' +
       '<a class="btn ghost sm" href="' + gcalLink("", today()) + '" target="_blank" rel="noopener">+ Tarea en Google Calendar</a></header>' +
@@ -1296,6 +1300,7 @@
       '<div class="box"><h3>Exportar</h3><p class="muted small">CSV para Excel o para importar en Mailchimp/Brevo. Haz una copia de seguridad de vez en cuando.</p>' +
       '<div class="quick"><a class="btn ghost sm" href="' + API + 'export">Contactos (CSV)</a><a class="btn ghost sm" href="' + API + 'export&solo=boletin">Suscritos al boletín (CSV)</a><a class="btn ghost sm" href="' + API + 'export&fmt=json">Copia de seguridad (JSON)</a></div></div>' +
       agenciaBox() +
+      usersBox() +
       '<form class="box set-form"><h3>Acceso de invitado</h3><p class="muted small">Una segunda contraseña para que otra persona entre en el CRM y lo vea todo, sin poder modificar nada.' +
       (S.guestOn ? " <b>Ahora está activado.</b> Si pones otra contraseña, la anterior deja de valer." : " <b>Ahora está desactivado.</b>") + "</p>" +
       '<label class="f"><span>' + (S.guestOn ? "Nueva contraseña de invitado" : "Contraseña de invitado") + ' (mín. 8)</span><input name="guest_pass" type="text" minlength="8" autocomplete="off" spellcheck="false" data-lpignore="true" required /></label>' +
@@ -1307,6 +1312,33 @@
       '<button class="btn primary" type="submit">Cambiar contraseña</button></form>' +
       '<form method="post" class="box"><input type="hidden" name="form" value="logout" /><button class="btn ghost" type="submit">Cerrar sesión</button></form>';
     showDrawer();
+  }
+
+  // Ajustes: personas con su propio acceso (nombre, contraseña, si puede editar y qué orígenes no ve)
+  function usersBox() {
+    var U = S.usuarios || [];
+    var origenes = function (sel, pre) {
+      return '<div class="u-orig">' + ORIGENES.map(function (o) {
+        return '<label class="chk"><input type="checkbox" name="' + pre + 'ocultar" value="' + esc(o) + '"' + (sel.indexOf(o) > -1 ? " checked" : "") + " /> " + esc(o) + "</label>";
+      }).join("") + "</div>";
+    };
+    return '<div class="box"><h3>Usuarios</h3><p class="muted small">Personas que entran al CRM con su propia contraseña (por la misma página que tú). Puedes ocultarles los contactos de algunos orígenes: tampoco verán sus ventas ni sus documentos. No ven Ajustes ni pueden enviar correos desde tu buzón.</p>' +
+      (U.length ? '<ul class="u-list">' + U.map(function (u) {
+        return '<li data-user="' + esc(u.id) + '"><div><b>' + esc(u.nombre) + "</b><small>" + (u.editar ? "Puede editar" : "Solo ver") +
+          (u.ocultar && u.ocultar.length ? " · no ve: " + esc(u.ocultar.join(", ")) : " · ve todos los contactos") + "</small></div>" +
+          '<button type="button" class="btn ghost sm" data-act="user-edit">Cambiar</button><button type="button" class="btn icon sm danger" data-act="user-del" aria-label="Quitar acceso" title="Quitar acceso">✕</button>' +
+          (S.userEdit === u.id ? '<form class="u-form" id="user-upd-form"><input type="hidden" name="uid" value="' + esc(u.id) + '" />' +
+            '<label class="f"><span>Nueva contraseña (déjala vacía para no cambiarla)</span><input name="pass" type="text" minlength="8" autocomplete="off" spellcheck="false" data-lpignore="true" /></label>' +
+            '<label class="chk"><input type="checkbox" name="editar"' + (u.editar ? " checked" : "") + " /> Puede crear y editar contactos, ventas y documentos</label>" +
+            '<p class="muted small">No verá los contactos de estos orígenes:</p>' + origenes(u.ocultar || [], "") +
+            '<div class="quick"><button class="btn primary sm" type="submit">Guardar</button><button class="btn ghost sm" type="button" data-act="user-edit">Cancelar</button></div></form>' : "") + "</li>";
+      }).join("") + "</ul>" : '<p class="small">Aún no hay usuarios.</p>') +
+      '<form class="u-form" id="user-add-form"><h4>Nuevo usuario</h4>' +
+      '<div class="grid"><label class="f"><span>Nombre</span><input name="nombre" required maxlength="60" placeholder="Isabel López" /></label>' +
+      '<label class="f"><span>Contraseña (mín. 8)</span><input name="pass" type="text" minlength="8" required autocomplete="off" spellcheck="false" data-lpignore="true" /></label></div>' +
+      '<label class="chk"><input type="checkbox" name="editar" /> Puede crear y editar contactos, ventas y documentos (si no, solo ver)</label>' +
+      '<p class="muted small">No verá los contactos de estos orígenes:</p>' + origenes(["Referido"], "") +
+      '<button class="btn primary" type="submit">Crear acceso</button></form></div>';
   }
 
   // Ajustes: conexión con el CRM de la agencia (la clave nunca vuelve a la pantalla)
@@ -1396,11 +1428,23 @@
       else x.disabled = true;
     });
   }
-  function guestMode() {
+  function userBadge(label, title) {
+    var top = $(".top-actions");
+    if (top) top.insertAdjacentHTML("afterbegin", '<span class="guest-badge" title="' + esc(title) + '">' + esc(label) + '</span><form method="post" class="guest-out"><input type="hidden" name="form" value="logout" /><button class="btn ghost sm" type="submit">Salir</button></form>');
+  }
+  // Usuario que puede editar: todo menos Ajustes y enviar correos desde el buzón de Pascual
+  function userMode() {
+    if (document.body.classList.contains("is-user")) return;
+    document.body.classList.add("is-user");
+    userBadge("👤 " + S.usuario.nombre, "Has entrado con tu acceso");
+    var style = document.createElement("style");
+    style.textContent = ".is-user [data-act=settings],.is-user [data-act=mail-send],.is-user [data-act=batch-send],.is-user [data-act=smtp-test]{display:none !important}";
+    document.head.appendChild(style);
+  }
+  function guestMode(label) {
     if (document.body.classList.contains("is-guest")) return;
     document.body.classList.add("is-guest");
-    var top = $(".top-actions");
-    if (top) top.insertAdjacentHTML("afterbegin", '<span class="guest-badge" title="Puedes verlo todo, pero no modificar nada">👁 Invitado · solo lectura</span><form method="post" class="guest-out"><input type="hidden" name="form" value="logout" /><button class="btn ghost sm" type="submit">Salir</button></form>');
+    userBadge(label || "👁 Invitado · solo lectura", "Puedes verlo, pero no modificar nada");
     var style = document.createElement("style");
     style.textContent = GUEST_BLOCK.map(function (a) { return '.is-guest [data-act="' + a + '"]'; }).join(",") +
       ",.is-guest #dropzone,.is-guest .lead-docs label.btn,.is-guest .drawer .d-actions .btn.primary,.is-guest .drawer .d-actions .btn.danger,.is-guest .set-form,.is-guest #pros-import-form{display:none !important}";
@@ -1410,11 +1454,11 @@
     document.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("[data-act]");
       if (!b && e.target.closest && e.target.closest(".seg[data-stage]")) b = { getAttribute: function () { return "new"; } }; // cambiar etapa
-      if (b && GUEST_BLOCK.indexOf(b.getAttribute("data-act")) > -1) { e.preventDefault(); e.stopPropagation(); toast("Modo invitado: solo lectura", true); }
+      if (b && GUEST_BLOCK.indexOf(b.getAttribute("data-act")) > -1) { e.preventDefault(); e.stopPropagation(); toast("Acceso de solo lectura", true); }
     }, true);
     document.addEventListener("submit", function (e) {
       if (e.target.getAttribute("method") === "post") return; // cerrar sesión
-      e.preventDefault(); e.stopPropagation(); toast("Modo invitado: solo lectura", true);
+      e.preventDefault(); e.stopPropagation(); toast("Acceso de solo lectura", true);
     }, true);
     ["dragstart", "drop"].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); e.stopPropagation(); }, true); });
   }
@@ -1598,6 +1642,14 @@
     var act = t.closest("[data-act]");
     if (act) {
       var a = act.getAttribute("data-act");
+      if (a === "user-edit") { var uli = act.closest("[data-user]"); S.userEdit = uli && S.userEdit !== uli.getAttribute("data-user") ? uli.getAttribute("data-user") : ""; openSettings(); return; }
+      if (a === "user-del") {
+        var uid = act.closest("[data-user]").getAttribute("data-user"), un = (S.usuarios.filter(function (u) { return u.id === uid; })[0] || {}).nombre;
+        if (confirm("¿Quitar el acceso de " + un + "? Si está dentro, saldrá del CRM.")) {
+          api("settings", { user_del: uid }).then(function (j) { S.csrf = j.csrf || S.csrf; S.usuarios = j.usuarios || []; openSettings(); toast("Acceso de " + un + " quitado"); }, function (err) { toast(err.message, true); });
+        }
+        return;
+      }
       if (a === "agencia-flush") {
         act.disabled = true; act.textContent = "Enviando…";
         api("agencia_flush", {}).then(function (k) { S.agencia.cola = k.cola; S.agencia.ultimo = k.ultimo || S.agencia.ultimo; openSettings(); toast(k.cola ? "Siguen " + k.cola + " pendientes: el CRM de la agencia no responde" : k.enviados ? "Pendientes enviados" : "No había nada pendiente"); }, function (err) { toast(err.message, true); openSettings(); });
@@ -1915,6 +1967,17 @@
       saveFolders(S.carpetas.concat([name])).then(function () { S.newFolder = false; S.carpeta = name; renderDocs(); toast("Carpeta creada"); });
     }
     if (f.classList.contains("set-form")) { e.preventDefault(); submitSettings(f); }
+    if (fid === "user-add-form" || fid === "user-upd-form") {
+      e.preventDefault();
+      var oc = $$("input[name=ocultar]:checked", f).map(function (x) { return x.value; });
+      var body = fid === "user-add-form"
+        ? { user_add: { nombre: f.elements.nombre.value.trim(), pass: f.elements.pass.value, editar: f.elements.editar.checked, ocultar: oc } }
+        : { user_upd: { id: f.elements.uid.value, pass: f.elements.pass.value, editar: f.elements.editar.checked, ocultar: oc } };
+      api("settings", body).then(function (j) {
+        S.csrf = j.csrf || S.csrf; S.usuarios = j.usuarios || S.usuarios; S.userEdit = ""; S.dirty = false; openSettings();
+        toast(fid === "user-add-form" ? "Acceso creado. Pásale la dirección del CRM y su contraseña." : "Cambios guardados. Tendrá que volver a entrar.");
+      }, function (err) { toast(err.message, true); });
+    }
     if (fid === "tpl-form") {
       e.preventDefault();
       var data = {};

@@ -48,10 +48,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
       login_session(true); // invitado: solo lectura
       header('Location: ' . crm_base());
       exit;
+    } elseif ($u = array_values(array_filter(users(), function ($u) { return password_verify((string) ($_POST['password'] ?? ''), $u['hash'] ?? ''); }))[0] ?? null) {
+      login_session(false, $u); // usuario con su propio acceso
+      header('Location: ' . crm_base());
+      exit;
     } else { rate('login', 8, 900); $error = 'Contraseña incorrecta.'; }
   }
 }
-$v = '20261125e';
+$v = '20261210a';
 ?><!doctype html>
 <html lang="es">
 <head>
