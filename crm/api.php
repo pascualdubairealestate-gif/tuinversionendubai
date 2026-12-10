@@ -92,14 +92,13 @@ if ($action === 'lead') {
   if (!filter_var($email, FILTER_VALIDATE_EMAIL) && strlen(phone_digits($tel)) < 7) json_out(['error' => 'datos'], 422);
   if (!rate('lead', 20, 3600) || !rate('lead10', 5, 600)) json_out(['error' => 'rate'], 429);
 
-  $forms = ['guia' => 'Web · Guía', 'newsletter' => 'Web · Boletín', 'consultoria' => 'Web · Consultoría', 'dossier' => 'Web · Dossier', 'solicitud' => 'Formulario'];
   $form = cut($b['formulario'] ?? 'web', 30);
-  $origen = $forms[$form] ?? 'Web';
+  $origen = $form === 'solicitud' ? 'Formulario' : 'Web';
+  $formTag = ['guia' => 'guía', 'newsletter' => 'boletín', 'consultoria' => 'consultoría', 'dossier' => 'dossier', 'solicitud' => 'formulario'][$form] ?? 'web';
   // Formulario /solicitud/: si el enlace lleva ?utm_source=instagram (o meta, youtube…), ese es el origen.
   if ($form === 'solicitud') {
     $src = strtolower((string) ($b['utm_source'] ?? ''));
-    if (preg_match('/insta|^ig$/', $src)) $origen = 'Instagram';
-    elseif (preg_match('/meta|facebook|^fb$/', $src)) $origen = 'Meta';
+    if (preg_match('/insta|^ig$|meta|facebook|^fb$/', $src)) $origen = 'Meta'; // Instagram y Facebook son de Meta
     elseif (strpos($src, 'youtube') !== false || $src === 'yt') $origen = 'YouTube';
   }
   $utm = [];
@@ -107,7 +106,7 @@ if ($action === 'lead') {
     if (!empty($b[$k])) $utm[$k] = cut($b[$k], 200);
   }
 
-  $res = with_lock('leads', function () use ($b, $email, $tel, $form, $origen, $utm) {
+  $res = with_lock('leads', function () use ($b, $email, $tel, $form, $origen, $utm, $formTag) {
     $leads = store_read('leads', []);
     $idx = null;
     foreach ($leads as $i => $l) {
@@ -124,10 +123,10 @@ if ($action === 'lead') {
     if ($isNew) { $lead['origen'] = $origen; $lead['utm'] = $utm; }
     if ($form === 'newsletter') $lead['boletin'] = true;
     $tags = array_filter(array_map('trim', explode(',', $lead['etiquetas'] ?? '')));
-    $tag = strtolower(str_replace('Web · ', '', $origen));
+    $tag = $formTag;
     if (!in_array($tag, $tags, true)) $tags[] = $tag;
     $lead['etiquetas'] = cut(implode(', ', $tags), FIELDS['etiquetas']);
-    $txt = ($isNew ? 'Nuevo lead desde ' : 'Ha vuelto a escribir: ') . $origen;
+    $txt = ($isNew ? 'Nuevo lead desde ' : 'Ha vuelto a escribir: ') . $origen . ($form !== 'solicitud' && $formTag !== 'web' ? ' · ' . $formTag : '');
     if (!empty($b['proyecto'])) $txt .= ' (' . cut($b['proyecto'], 120) . ')';
     if (!empty($b['mensaje'])) $txt .= "\n«" . cut($b['mensaje'], 2000) . '»';
     if ($utm) $txt .= "\nCampaña: " . implode(' · ', $utm);
@@ -196,6 +195,14 @@ if ($action === 'state') {
   $cfg = config();
   if (empty($cfg['feed_key'])) {
     $cfg = with_lock('config', function () { $c = config(); if (empty($c['feed_key'])) { $c['feed_key'] = bin2hex(random_bytes(16)); store_write('config', $c); } return $c; });
+  }
+  if (empty($cfg['origenes_v2'])) {
+    with_lock('leads', function () { $ls = store_read('leads', []); foreach ($ls as &$l) if (isset($l['origen']) && $l['origen'] !== '') $l['origen'] = origen_nuevo($l['origen']); unset($l); store_write('leads', $ls); });
+    $cfg = with_lock('config', function () {
+      $c = config();
+      foreach ($c['users'] ?? [] as $i => $u) $c['users'][$i]['ocultar'] = array_values(array_unique(array_map('origen_nuevo', (array) ($u['ocultar'] ?? []))));
+      $c['origenes_v2'] = 1; store_write('config', $c); return $c;
+    });
   }
   // «Manual» pasó a llamarse «Directo»: renombra los contactos antiguos.
   if (in_array('Manual', array_column(store_read('leads', []), 'origen'), true)) {
@@ -762,7 +769,7 @@ if ($action === 'prospect_lead' && $method === 'POST') {
     }
     $l = blank_lead();
     $ig = ($pros['red'] ?? '') === 'instagram';
-    $l['origen'] = $ig ? 'Instagram' : 'LinkedIn';
+    $l['origen'] = $ig ? 'Meta' : 'Directo'; // Instagram es Meta; LinkedIn cuenta como contacto directo
     $l = apply_patch($l, ['nombre' => $pros['nombre'] ?? '', 'email' => $pros['email'] ?? '', 'telefono' => $pros['telefono'] ?? '', 'pais' => $pros['pais'] ?? '', 'etiquetas' => $ig ? 'instagram' : 'linkedin']);
     $txt = 'Desde Búsquedas potenciales' . (!empty($pros['cargo']) || !empty($pros['empresa']) ? ': ' . trim(($pros['cargo'] ?? '') . ' · ' . ($pros['empresa'] ?? ''), ' ·') : '');
     if (!empty($pros['linkedin'])) $txt .= "\n" . $pros['linkedin'];

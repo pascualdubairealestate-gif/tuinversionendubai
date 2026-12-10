@@ -728,3 +728,13 @@ function agencia_cupo() {
     return true;
   });
 }
+
+/* ---------- Orígenes: Web, Formulario, Meta, YouTube, Referido (Edu) y Directo (amigos) ---------- */
+const ORIGENES = ['Web', 'Formulario', 'Meta', 'YouTube', 'Referido', 'Directo'];
+function origen_nuevo($o) {
+  $o = trim((string) $o);
+  if (in_array($o, ORIGENES, true)) return $o;
+  if (stripos($o, 'Web') === 0) return 'Web';
+  if (in_array($o, ['Instagram', 'Facebook'], true)) return 'Meta';
+  return 'Directo'; // LinkedIn, Otro, Evento, Llamada, WhatsApp, Manual…
+}

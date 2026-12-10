@@ -20,7 +20,10 @@
     nurturing: "Aún no: seguir en contacto",
     discarded: "Descartado: no sigue adelante"
   };
-  var ORIGENES = ["Web · Guía", "Web · Boletín", "Web · Consultoría", "Web · Dossier", "Formulario", "Instagram", "YouTube", "Meta", "Referido", "LinkedIn", "Directo", "Otro"];
+  var ORIGENES = ["Web", "Formulario", "Meta", "YouTube", "Referido", "Directo"];
+  // Cómo se ve cada origen en pantalla (el valor guardado sigue siendo el corto)
+  var ORIGEN_TXT = { Referido: "Referido (Edu)", Directo: "Directo (amigos)" };
+  function oName(o) { return ORIGEN_TXT[o] || o; }
   var PRESUPUESTOS = ["Por definir", "Menos de 250.000 €", "250.000 – 500.000 €", "500.000 – 1.000.000 €", "Más de 1.000.000 €"];
   var OBJETIVOS = ["Rentabilidad por alquiler", "Revalorización / reventa", "Golden Visa / residencia", "Segunda vivienda", "Crear empresa en Dubái"];
   // Colores de los eventos de Google según palabras del título (se cambian en Ajustes).
@@ -263,7 +266,7 @@
       '<section class="panel"><header class="panel-h"><h3>Últimos contactos</h3><a href="#contactos" class="link">Ver todos →</a></header>' +
       (recent.length ? '<ul class="mini-list">' + recent.map(function (l) {
         return '<li data-id="' + esc(l.id) + '" tabindex="0"><span class="avatar">' + esc(initials(l)) + '</span><span class="who"><b>' + esc(up(l.nombre) || "Sin nombre") +
-          (l.nuevo ? ' <span class="pill new">Nuevo</span>' : "") + "</b><small>" + esc(l.origen || "") + " · " + fmtDate(l.creado) + '</small></span><span class="stage s-' + esc(l.etapa) + '">' + esc(S.stages[l.etapa] || "") + "</span></li>";
+          (l.nuevo ? ' <span class="pill new">Nuevo</span>' : "") + "</b><small>" + esc(oName(l.origen || "")) + " · " + fmtDate(l.creado) + '</small></span><span class="stage s-' + esc(l.etapa) + '">' + esc(S.stages[l.etapa] || "") + "</span></li>";
       }).join("") + "</ul>" : '<p class="muted">Aún no hay contactos. Los formularios de la web aparecerán aquí solos.</p>') +
       "</section></div></div>";
 
@@ -338,7 +341,7 @@
       }).join("") + "</select>" : "") +
       '<label class="sort-by tag-by"><span>Origen:</span><select id="f-origen"><option value="">Todos (' + S.leads.length + ')</option><option value="-"' + (S.origen === "-" ? " selected" : "") + '>Sin origen (' + S.leads.filter(function (l) { return !String(l.origen || "").trim(); }).length + ')</option>' + origins.map(function (o) {
         var n = S.leads.filter(function (l) { return l.origen === o; }).length;
-        return '<option value="' + esc(o) + '"' + (o === S.origen ? " selected" : "") + ">" + esc(o) + " (" + n + ")</option>";
+        return '<option value="' + esc(o) + '"' + (o === S.origen ? " selected" : "") + ">" + esc(oName(o)) + " (" + n + ")</option>";
       }).join("") + "</select></label>" +
       '<button type="button" class="btn ghost sm" data-act="copy-emails">Copiar emails</button>' +
       '<label class="chk"><input type="checkbox" id="f-hoy"' + (S.hoy ? " checked" : "") + " /> Seguimientos pendientes</label></nav>";
@@ -743,7 +746,7 @@
     $(".drawer-panel").innerHTML = '<form id="pick-form"><header class="d-head"><h2 id="d-title">Elegir destinatarios</h2><button type="button" class="btn icon" data-close aria-label="Cerrar">✕</button></header>' +
       '<div class="toolbar"><input class="search" id="pick-q" type="search" placeholder="Buscar…" /><select id="pick-etapa" aria-label="Etapa"><option value="">Todas las etapas</option>' +
       Object.keys(S.stages).map(function (k) { return '<option value="' + k + '">' + esc(S.stages[k]) + "</option>"; }).join("") + "</select>" +
-      '<select id="pick-origen" aria-label="Origen"><option value="">Todos los orígenes</option><option value="-">Sin origen</option>' + origins.map(function (o) { return "<option>" + esc(o) + "</option>"; }).join("") + "</select></div>" +
+      '<select id="pick-origen" aria-label="Origen"><option value="">Todos los orígenes</option><option value="-">Sin origen</option>' + origins.map(function (o) { return '<option value="' + esc(o) + '">' + esc(oName(o)) + "</option>"; }).join("") + "</select></div>" +
       '<label class="chk"><input type="checkbox" id="pick-all" /> Marcar todos los visibles</label>' +
       '<ul class="pick-list">' + people.map(function (l) {
         return '<li data-etapa="' + esc(l.etapa) + '" data-origen="' + esc(l.origen || "") + '" data-q="' + esc((l.nombre + " " + l.email + " " + l.etiquetas + " " + l.origen).toLowerCase()) + '"><label class="chk"><input type="checkbox" value="' + esc(l.email) + '"' + (S.mail.lista.indexOf(l.email) > -1 ? " checked" : "") + " /> <span><b>" + esc(up(l.nombre) || l.email) + "</b><small>" + esc(l.email) + " · " + esc(S.stages[l.etapa] || "") + (l.origen ? " · " + esc(l.origen) : "") + "</small></span></label></li>";
@@ -1146,6 +1149,12 @@
   function field(name, label, val, type, list) {
     return '<label class="f"><span>' + label + '</span><input name="' + name + '" type="' + (type || "text") + '" value="' + esc(val) + '"' + (list ? ' list="dl-' + name + '"' : "") + " /></label>";
   }
+  function origenSelect(l) {
+    var cur = l.id ? String(l.origen || "").trim() : "Directo";
+    var opts = cur && ORIGENES.indexOf(cur) < 0 ? [cur].concat(ORIGENES) : ORIGENES;
+    return '<label class="f"><span>Origen</span><select name="origen">' + (cur ? "" : '<option value="" selected>Sin origen: elige uno</option>') +
+      opts.map(function (o) { return '<option value="' + esc(o) + '"' + (o === cur ? " selected" : "") + ">" + esc(oName(o)) + "</option>"; }).join("") + "</select></label>";
+  }
   function select(name, label, val, arr) {
     var opts = val && arr.indexOf(val) < 0 ? [val].concat(arr) : arr;
     return '<label class="f"><span>' + label + '</span><select name="' + name + '">' + opts.map(function (o) {
@@ -1181,7 +1190,7 @@
     $(".drawer-panel").innerHTML =
       '<form id="lead-form" autocomplete="off">' +
       '<header class="d-head"><div><h2 id="d-title">' + esc(up(l.nombre) || (l.id ? "Sin nombre" : "Nuevo contacto")) + "</h2>" +
-      (l.id ? '<p class="muted small">' + esc(l.origen || "") + " · alta " + fmtDate(l.creado) + "</p>" : "") + "</div>" +
+      (l.id ? '<p class="muted small">' + esc(oName(l.origen || "")) + " · alta " + fmtDate(l.creado) + "</p>" : "") + "</div>" +
       '<button type="button" class="btn icon" data-close aria-label="Cerrar">✕</button></header>' +
       (quick ? '<div class="quick">' + quick + "</div>" : "") +
       (l.id && S.gcalOffer === l.id && l.seguimiento ? '<div class="gcal-offer">' + ICON.cal + "<span><b>Seguimiento el " + esc(fmtDate(l.seguimiento)) + "</b>" + (l.proxima_accion ? " · " + esc(l.proxima_accion) : "") +
@@ -1192,7 +1201,7 @@
       '<div class="grid">' +
       field("nombre", "Nombre", l.nombre) + field("email", "Email", l.email, "email") +
       field("telefono", "Teléfono / WhatsApp", l.telefono, "tel") + field("pais", "País", l.pais) +
-      (l.id && !String(l.origen || "").trim() ? '<label class="f"><span>Origen</span><select name="origen"><option value="" selected>Sin origen: elige uno</option>' + ORIGENES.map(function (o) { return "<option>" + esc(o) + "</option>"; }).join("") + "</select></label>" : select("origen", "Origen", l.origen || "Directo", ORIGENES)) + select("presupuesto", "Presupuesto", l.presupuesto || "Por definir", PRESUPUESTOS) +
+      origenSelect(l) + select("presupuesto", "Presupuesto", l.presupuesto || "Por definir", PRESUPUESTOS) +
       field("objetivo", "Objetivo", l.objetivo, "text", true) + field("proyecto", "Proyecto de interés", l.proyecto) +
       field("valor", "Valor operación (€)", l.valor, "text") + field("etiquetas", "Etiquetas (separadas por comas)", l.etiquetas, "text", true) +
       field("proxima_accion", "Próxima acción", l.proxima_accion) + field("seguimiento", "Fecha de seguimiento", l.seguimiento, "date") +
@@ -1319,13 +1328,13 @@
     var U = S.usuarios || [];
     var origenes = function (sel, pre) {
       return '<div class="u-orig">' + ORIGENES.map(function (o) {
-        return '<label class="chk"><input type="checkbox" name="' + pre + 'ocultar" value="' + esc(o) + '"' + (sel.indexOf(o) > -1 ? " checked" : "") + " /> " + esc(o) + "</label>";
+        return '<label class="chk"><input type="checkbox" name="' + pre + 'ocultar" value="' + esc(o) + '"' + (sel.indexOf(o) > -1 ? " checked" : "") + " /> " + esc(oName(o)) + "</label>";
       }).join("") + "</div>";
     };
     return '<div class="box"><h3>Usuarios</h3><p class="muted small">Personas que entran al CRM con su propia contraseña (por la misma página que tú). Puedes ocultarles los contactos de algunos orígenes: tampoco verán sus ventas ni sus documentos. No ven Ajustes ni pueden enviar correos desde tu buzón.</p>' +
       (U.length ? '<ul class="u-list">' + U.map(function (u) {
         return '<li data-user="' + esc(u.id) + '"><div><b>' + esc(u.nombre) + "</b><small>" + (u.editar ? "Puede editar" : "Solo ver") +
-          (u.ocultar && u.ocultar.length ? " · no ve: " + esc(u.ocultar.join(", ")) : " · ve todos los contactos") + "</small></div>" +
+          (u.ocultar && u.ocultar.length ? " · no ve: " + esc(u.ocultar.map(oName).join(", ")) : " · ve todos los contactos") + "</small></div>" +
           '<button type="button" class="btn ghost sm" data-act="user-edit">Cambiar</button><button type="button" class="btn icon sm danger" data-act="user-del" aria-label="Quitar acceso" title="Quitar acceso">✕</button>' +
           (S.userEdit === u.id ? '<form class="u-form" id="user-upd-form"><input type="hidden" name="uid" value="' + esc(u.id) + '" />' +
             '<label class="f"><span>Nueva contraseña (déjala vacía para no cambiarla)</span><input name="pass" type="text" minlength="8" autocomplete="off" spellcheck="false" data-lpignore="true" /></label>' +
@@ -1686,7 +1695,7 @@
           api("prospect_delete", { id: pid }).then(function (j) { S.pros = j.prospectos; renderPros(); toast("Borrado"); }, function (err) { toast(err.message, true); });
         }
         if (a === "pros-lead") {
-          api("prospect_lead", { id: pid }).then(function (j) { S.pros = j.prospectos; S.leads = j.leads; renderPros(); toast("Añadido a Contactos con origen " + RED_NOMBRE[redOf(pr)]); }, function (err) { toast(err.message, true); });
+          api("prospect_lead", { id: pid }).then(function (j) { S.pros = j.prospectos; S.leads = j.leads; renderPros(); toast("Añadido a Contactos con origen " + oName(redOf(pr) === "instagram" ? "Meta" : "Directo")); }, function (err) { toast(err.message, true); });
         }
         if (a === "pros-open-lead") { location.hash = "contactos"; setTimeout(function () { openLead(pr.lead); }, 50); }
         e.preventDefault();
