@@ -365,9 +365,8 @@
   function storeSort() {
     try { localStorage.setItem("crm-orden2", JSON.stringify({ por: S.orden, dir: S.dir })); } catch (e) {}
   }
-  function savedView() {
-    try { return localStorage.getItem("crm-vista") === "columnas" ? "columnas" : "lista"; } catch (e) { return "lista"; }
-  }
+  // Al entrar en el CRM, Contactos se abre siempre en columnas (se puede cambiar a Lista mientras se usa)
+  function savedView() { return "columnas"; }
   function viewToggle() {
     return '<div class="view-toggle" role="group" aria-label="Forma de ver">' + [["lista", "Lista"], ["columnas", "Columnas"]].map(function (v) {
       return '<button type="button" data-act="vista" data-v="' + v[0] + '" aria-pressed="' + (S.vista === v[0]) + '">' + v[1] + "</button>";
