@@ -881,7 +881,7 @@ pages["_index"] = ("/blog/", page("/blog/", "Blog sobre invertir en Dubái · Pa
 TITULAR = "Pascual Vidal"
 NIF = "[NIF / n.º de pasaporte]"
 DIRECCION = "[Dirección postal completa], Dubái, Emiratos Árabes Unidos"
-EMAIL = "[email de contacto]"
+EMAIL = "<a href=\"mailto:tuinversionendubai@gmail.com\">tuinversionendubai@gmail.com</a>"
 LEGAL_DATE = DATE_TXT
 
 

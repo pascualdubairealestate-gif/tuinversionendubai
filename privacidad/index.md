@@ -16,7 +16,7 @@ Cómo tratamos los datos personales que nos facilitas en esta web, conforme al R
 - **Responsable:** Pascual Vidal
 - **NIF / documento:** [NIF / n.º de pasaporte]
 - **Domicilio:** [Dirección postal completa], Dubái, Emiratos Árabes Unidos
-- **Email:** [email de contacto]
+- **Email:** tuinversionendubai@gmail.com
 
 ## Qué datos recogemos
 
@@ -62,7 +62,7 @@ El responsable desarrolla su actividad en Dubái (Emiratos Árabes Unidos), paí
 
 ## Tus derechos
 
-Puedes pedir el acceso, la rectificación, la supresión, la oposición, la limitación del tratamiento y la portabilidad de tus datos, y retirar tu consentimiento, escribiendo a [email de contacto]. Si consideras que no hemos atendido bien tu solicitud, puedes reclamar ante la Agencia Española de Protección de Datos (www.aepd.es).
+Puedes pedir el acceso, la rectificación, la supresión, la oposición, la limitación del tratamiento y la portabilidad de tus datos, y retirar tu consentimiento, escribiendo a tuinversionendubai@gmail.com. Si consideras que no hemos atendido bien tu solicitud, puedes reclamar ante la Agencia Española de Protección de Datos (www.aepd.es).
 
 ## Seguridad
 

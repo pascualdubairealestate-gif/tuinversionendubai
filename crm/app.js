@@ -1301,13 +1301,13 @@
         return '<option value="' + o[0] + '"' + (o[0] === smtpProv() ? " selected" : "") + ">" + o[1] + "</option>";
       }).join("") + "</select></label>" +
       '<div class="grid smtp-otro"' + (smtpProv() === "otro" ? "" : " hidden") + '><label class="f"><span>Servidor SMTP</span><input name="smtp_host" value="' + esc(S.smtpHost || "") + '" placeholder="smtp.tudominio.com" /></label><label class="f"><span>Puerto</span><select name="smtp_port"><option' + (S.smtpPort == 465 ? " selected" : "") + '>465</option><option' + (S.smtpPort == 587 ? " selected" : "") + ">587</option></select></label></div>" +
-      '<label class="f"><span>Tu email</span><input name="smtp_user" type="email" value="' + esc(S.smtp) + '" placeholder="tu@tudominio.com" autocomplete="off" /></label>' +
+      '<label class="f"><span>Tu email</span><input name="smtp_user" type="email" value="' + esc(S.smtp) + '" placeholder="tuinversionendubai@gmail.com" autocomplete="off" /></label>' +
       '<label class="f"><span>Nombre del remitente</span><input name="smtp_name" value="' + esc(S.smtpName || "Pascual Vidal") + '" /></label>' +
       '<label class="f"><span id="smtp-pass-l">' + smtpPassLabel(smtpProv()) + '</span><input name="smtp_pass" type="text" autocomplete="off" spellcheck="false" data-lpignore="true" placeholder="' + (S.smtp ? "Guardada · escribe otra para cambiarla" : "") + '" /></label>' +
       '<p class="muted small" id="smtp-help">' + smtpHelp(smtpProv()) + "</p>" +
       '<div class="quick"><button class="btn primary" type="submit">Guardar</button>' + (S.smtp ? '<button class="btn ghost" type="button" data-act="smtp-test">Enviarme una prueba</button>' : "") + "</div></form>" +
       '<form class="box set-form"><h3>Avisos por email</h3><p class="muted small">Recibe un email cada vez que entre un contacto desde la web.</p>' +
-      '<label class="f"><span>Email para avisos</span><input name="notify" type="email" value="' + esc(S.notify) + '" placeholder="tu@email.com" /></label>' +
+      '<label class="f"><span>Email para avisos</span><input name="notify" type="email" value="' + esc(S.notify) + '" placeholder="tuinversionendubai@gmail.com" /></label>' +
       '<button class="btn primary" type="submit">Guardar aviso</button></form>' +
       '<div class="box"><h3>Exportar</h3><p class="muted small">CSV para Excel o para importar en Mailchimp/Brevo. Haz una copia de seguridad de vez en cuando.</p>' +
       '<div class="quick"><a class="btn ghost sm" href="' + API + 'export">Contactos (CSV)</a><a class="btn ghost sm" href="' + API + 'export&solo=boletin">Suscritos al boletín (CSV)</a><a class="btn ghost sm" href="' + API + 'export&fmt=json">Copia de seguridad (JSON)</a></div></div>' +

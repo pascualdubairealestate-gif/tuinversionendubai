@@ -16,7 +16,7 @@ Información sobre el titular de este sitio web y las condiciones de uso, confor
 - **Titular:** Pascual Vidal
 - **NIF / documento:** [NIF / n.º de pasaporte]
 - **Domicilio:** [Dirección postal completa], Dubái, Emiratos Árabes Unidos
-- **Email:** [email de contacto]
+- **Email:** tuinversionendubai@gmail.com
 - **Actividad:** consultoría de inversión inmobiliaria en Dubái
 - **Registro profesional:** agente registrado en RERA (Real Estate Regulatory Agency, Dubai Land Department) con el número 97799
 
