@@ -140,8 +140,8 @@
         presupuesto: "¿Cuál es tu presupuesto?",
         pagos: "¿Te interesa un plan de pagos flexible?",
         sino: ["Sí", "No"],
-        contacto: "¿Cómo prefieres que te contactemos?",
-        contactos: ["WhatsApp", "Llamada", "Email"],
+        contacto: "¿Cuándo prefieres que te contactemos?",
+        contactos: ["Mañana", "Mediodía", "Tarde/noche"],
         whatsapp: "Déjanos tu WhatsApp para que nuestro equipo pueda enviarte los vídeos y el catálogo del proyecto.",
         datos: "Tus datos de contacto para enviarte la información y organizar una visita.",
         nombre: "Nombre", apellidos: "Apellidos", email: "Email",
@@ -166,8 +166,8 @@
         presupuesto: "What is your budget range?",
         pagos: "Are you interested in flexible payment plans?",
         sino: ["Yes", "No"],
-        contacto: "What is your preferred way to be contacted?",
-        contactos: ["WhatsApp", "Phone call", "Email"],
+        contacto: "When would you prefer us to contact you?",
+        contactos: ["Morning", "Midday", "Afternoon/evening"],
         whatsapp: "Share your WhatsApp number and we will send you the property videos and the brochure.",
         datos: "Your contact details, so we can send you the information and arrange a visit.",
         nombre: "First name", apellidos: "Last name", email: "Email",
@@ -335,7 +335,7 @@
         mensaje: [
           "Tipo: " + (data.tipo || "-"), "Motivo: " + (data.motivo || "-"), "Compra: " + (data.cuando || "-"),
           "Presupuesto: " + (data.presupuesto || "-"), "Plan de pagos: " + (data.pagos || "-"),
-          "Contacto preferido: " + (data.contacto || "-"), "Ciudad: " + (data.ciudad || "-")
+          "Horario de contacto: " + (data.contacto || "-"), "Ciudad: " + (data.ciudad || "-")
         ].join("\n"),
         web: form.querySelector("[name=web]").value
       };
