@@ -39,6 +39,32 @@ window.REGISTRO = {
       },
       tipos: ["Estudio", "1 dormitorio", "2 dormitorios"],
       presupuestos: ["Menos de 150.000 EUR", "150.000 – 300.000 EUR", "300.000 – 500.000 EUR", "Más de 500.000 EUR"]
+    },
+
+    // Versión para las campañas de México: teléfono +52, presupuestos en USD y "recámaras"
+    "ardee-views-mx": {
+      nombre: "Ardee Views",
+      promotor: "Ardee Developments",
+      zona: "Al Marjan Island · Ras Al Khaimah",
+      marca: ["Ardee", "Views"],
+      subtitulo: false,
+      lang: "es",
+      prefijo: "+52",
+      folleto: "/assets/docs/ardee-views-presentacion.pdf",
+      imagenes: {
+        tipo: "/assets/img/the-views/torres-mar.webp",
+        motivo: "/assets/img/the-views/isla-general.webp",
+        cuando: "/assets/img/the-views/lobby-recepcion.webp",
+        presupuesto: "/assets/img/the-views/salon.webp",
+        pagos: "",
+        contacto: "",
+        whatsapp: "",
+        datos: "",
+        ciudad: "",
+        final: "/assets/img/the-views/torres.webp"
+      },
+      tipos: ["Estudio", "1 recámara", "2 recámaras"],
+      presupuestos: ["Menos de 250,000 USD", "250,000 – 400,000 USD", "400,000 – 600,000 USD", "Más de 600,000 USD"]
     }
 
     /* Ejemplo para otro proyecto (quita las barras y el asterisco para activarlo):
