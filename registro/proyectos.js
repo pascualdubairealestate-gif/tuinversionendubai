@@ -11,7 +11,7 @@
 */
 window.REGISTRO = {
   // ID del Píxel de Meta (solo números). Vacío = sin píxel.
-  pixel: "",
+  pixel: "1481867313456577",
 
   porDefecto: "ardee-views",
 
