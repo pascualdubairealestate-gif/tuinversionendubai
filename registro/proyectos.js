@@ -28,7 +28,7 @@ window.REGISTRO = {
       imagenes: {
         tipo: "/assets/img/the-views/torres-mar.webp",
         motivo: "/assets/img/the-views/isla-general.webp",
-        cuando: "/assets/img/the-views/piscina.webp",
+        cuando: "/assets/img/the-views/lobby-recepcion.webp",
         presupuesto: "/assets/img/the-views/salon.webp",
         pagos: "",
         contacto: "",
