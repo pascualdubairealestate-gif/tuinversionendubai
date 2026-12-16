@@ -36,7 +36,7 @@ window.REGISTRO = {
         final: "/assets/img/the-views/torres.webp"
       },
       tipos: ["Estudio", "1 dormitorio", "2 dormitorios"],
-      presupuestos: ["Menos de 1.000.000 AED", "1.000.000 – 1.500.000 AED", "1.500.000 – 2.500.000 AED", "Más de 2.500.000 AED"]
+      presupuestos: ["Menos de 150.000 EUR", "150.000 – 300.000 EUR", "300.000 – 500.000 EUR", "Más de 500.000 EUR"]
     }
 
     /* Ejemplo para otro proyecto (quita las barras y el asterisco para activarlo):
