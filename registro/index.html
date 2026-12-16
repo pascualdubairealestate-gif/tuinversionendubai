@@ -10,7 +10,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111827'/%3E%3Cpath d='M18 44V24l14-8 14 8v20' fill='none' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Jost:wght@500&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
       --ink: #111827; --ink-2: #374151; --mute: #6b7280; --line: #e5e7eb; --bg: #ffffff; --soft: #f5f6f8;
@@ -27,6 +27,9 @@
 
     header { text-align: center; padding: 22px 16px 6px; }
     .pname { font: 600 clamp(22px, 4.5vw, 28px)/1.1 var(--f-d); letter-spacing: .02em; margin: 0; }
+    .pname.marca { font: 500 clamp(26px, 6vw, 40px)/1 "Jost", "Inter", sans-serif; letter-spacing: .06em; text-transform: uppercase; display: inline-flex; align-items: center; gap: .45em; }
+    .pname.marca i { display: block; width: 1.5px; height: .95em; background: currentColor; }
+    .pmeta:empty { display: none; }
     .pmeta { margin: 6px 0 0; color: var(--mute); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
 
     main { width: 100%; max-width: 720px; margin: 0 auto; padding: 18px 16px 120px; min-height: calc(100svh - 160px); display: flex; align-items: center; }
@@ -97,7 +100,7 @@
     }
     @media (prefers-reduced-motion: reduce) { .step.on { animation: none; } .bar i { transition: none; } }
   </style>
-  <script src="/registro/proyectos.js?v=20261216b"></script>
+  <script src="/registro/proyectos.js?v=20261216c"></script>
 </head>
 <body>
   <div class="bar" aria-hidden="true"><i id="bar"></i></div>
@@ -211,8 +214,10 @@
     var form = document.getElementById("f");
 
     document.title = P.nombre + (LANG === "en" ? " · Register your interest" : " · Registro de interés");
-    document.getElementById("pname").textContent = P.nombre;
-    document.getElementById("pmeta").textContent = [P.zona, P.promotor ? T.promotor + ": " + P.promotor : ""].filter(Boolean).join(" · ");
+    var pn = document.getElementById("pname");
+    if (P.marca && P.marca.length) { pn.className += " marca"; pn.innerHTML = P.marca.map(esc).join("<i aria-hidden=\"true\"></i>"); pn.setAttribute("aria-label", P.nombre); }
+    else pn.textContent = P.nombre;
+    if (P.subtitulo !== false) document.getElementById("pmeta").textContent = [P.zona, P.promotor ? T.promotor + ": " + P.promotor : ""].filter(Boolean).join(" · ");
     document.getElementById("foot").innerHTML = esc(T.foot) + '<a href="/privacidad/" target="_blank" rel="noopener">' + T.priv + "</a>";
 
     function pic(id) { return IMG[id] ? '<div class="pic"><img src="' + esc(IMG[id]) + '" alt="" ' + (id === STEPS[0].id ? 'fetchpriority="high"' : 'loading="lazy"') + "></div>" : ""; }

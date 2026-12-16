@@ -20,6 +20,8 @@ window.REGISTRO = {
       nombre: "Ardee Views",
       promotor: "Ardee Developments",
       zona: "Al Marjan Island · Ras Al Khaimah",
+      marca: ["Ardee", "Views"],  // nombre arriba en mayúsculas separado por una barra fina ([] = nombre normal)
+      subtitulo: false,           // false = no mostrar zona ni promotor debajo del nombre
       lang: "es",
       prefijo: "+34",            // país que sale marcado en el teléfono
       folleto: "/assets/docs/ardee-views-presentacion.pdf", // PDF que se descarga al final ("" = sin botón)
