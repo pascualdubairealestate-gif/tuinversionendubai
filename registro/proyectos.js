@@ -1,0 +1,57 @@
+/*
+  PROYECTOS DEL FORMULARIO /registro/
+  ------------------------------------
+  Cada anuncio enlaza a su proyecto con ?p=clave, por ejemplo:
+    https://tuinversionendubai.com/registro/?p=ardee-views&utm_source=meta&utm_campaign=ardee
+  Sin ?p= se abre el proyecto de "porDefecto".
+
+  Para añadir un proyecto: copia el bloque de "ardee-views", cambia la clave y los textos,
+  y sube sus imágenes a /assets/img/<carpeta>/. Si un paso no tiene imagen, déjalo en "".
+  Con lang: "en" el formulario sale en inglés (o añade &lang=en al enlace).
+*/
+window.REGISTRO = {
+  // ID del Píxel de Meta (solo números). Vacío = sin píxel.
+  pixel: "",
+
+  porDefecto: "ardee-views",
+
+  proyectos: {
+    "ardee-views": {
+      nombre: "Ardee Views",
+      promotor: "Ardee Developments",
+      zona: "Al Marjan Island · Ras Al Khaimah",
+      lang: "es",
+      prefijo: "+34",            // país que sale marcado en el teléfono
+      folleto: "/assets/docs/ardee-views-presentacion.pdf", // PDF que se descarga al final ("" = sin botón)
+      imagenes: {
+        tipo: "/assets/img/the-views/torres-mar.webp",
+        motivo: "/assets/img/the-views/isla-general.webp",
+        cuando: "/assets/img/the-views/piscina.webp",
+        presupuesto: "/assets/img/the-views/salon.webp",
+        pagos: "",
+        contacto: "",
+        whatsapp: "",
+        datos: "",
+        ciudad: "",
+        final: "/assets/img/the-views/torres.webp"
+      },
+      tipos: ["Estudio", "1 dormitorio", "2 dormitorios"],
+      presupuestos: ["Menos de 1.000.000 AED", "1.000.000 – 1.500.000 AED", "1.500.000 – 2.500.000 AED", "Más de 2.500.000 AED"]
+    }
+
+    /* Ejemplo para otro proyecto (quita las barras y el asterisco para activarlo):
+    ,"nombre-del-proyecto": {
+      nombre: "Nombre del proyecto",
+      promotor: "Nombre de la promotora",
+      zona: "Zona · Dubái",
+      lang: "es",
+      prefijo: "+34",
+      folleto: "/assets/docs/folleto-del-proyecto.pdf",
+      imagenes: { tipo: "/assets/img/proyecto/1.webp", motivo: "/assets/img/proyecto/2.webp", cuando: "", presupuesto: "",
+                  pagos: "", contacto: "", whatsapp: "", datos: "", ciudad: "", final: "/assets/img/proyecto/3.webp" },
+      tipos: ["Villa", "Townhouse", "Ático"],
+      presupuestos: ["2,5M – 5M AED", "5M – 10M AED", "Más de 10M AED"]
+    }
+    */
+  }
+};

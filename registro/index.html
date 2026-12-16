@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Registro de interés</title>
+  <meta name="description" content="Recibe la presentación, los planos y los precios del proyecto." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111827'/%3E%3Cpath d='M18 44V24l14-8 14 8v20' fill='none' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #111827; --ink-2: #374151; --mute: #6b7280; --line: #e5e7eb; --bg: #ffffff; --soft: #f5f6f8;
+      --accent: #1f3a5f; --accent-soft: #e8eef6; --err: #b42318; --err-bg: #fef3f2;
+      --f: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; --f-d: "Playfair Display", Georgia, serif;
+      --ease: cubic-bezier(.22, 1, .36, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f); -webkit-font-smoothing: antialiased; }
+    button, input, select { font: inherit; color: inherit; }
+    .bar { position: fixed; inset: 0 0 auto; height: 3px; background: var(--line); z-index: 20; }
+    .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .5s var(--ease); }
+
+    header { text-align: center; padding: 22px 16px 6px; }
+    .pname { font: 600 clamp(22px, 4.5vw, 28px)/1.1 var(--f-d); letter-spacing: .02em; margin: 0; }
+    .pmeta { margin: 6px 0 0; color: var(--mute); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+
+    main { width: 100%; max-width: 720px; margin: 0 auto; padding: 18px 16px 120px; min-height: calc(100svh - 160px); display: flex; align-items: center; }
+    .step { width: 100%; display: none; }
+    .step.on { display: block; animation: rise .45s var(--ease); }
+    .step.back { animation-name: drop; }
+    @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+    @keyframes drop { from { opacity: 0; transform: translateY(-24px); } to { opacity: 1; transform: none; } }
+
+    .q { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 6px; font-size: clamp(20px, 3.6vw, 26px); line-height: 1.3; font-weight: 500; }
+    .q .n { flex: none; display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; margin-top: 3px; border-radius: 6px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 700; }
+    .q .req { color: var(--mute); }
+    .sub { margin: 0 0 18px 38px; color: var(--mute); font-size: 15px; }
+    .body { margin-left: 38px; }
+    .pic { margin: 14px 0 18px; border-radius: 10px; overflow: hidden; background: var(--soft); aspect-ratio: 16 / 9; }
+    .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .opts { display: grid; gap: 10px; max-width: 420px; }
+    .opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; border: 1px solid #cfd8e3; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-size: 17px; cursor: pointer; transition: background .2s, border-color .2s, transform .15s; }
+    .opt:hover { border-color: var(--accent); }
+    .opt:active { transform: scale(.99); }
+    .opt kbd { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border: 1px solid #b7c4d4; border-radius: 4px; background: #fff; font: 600 12px var(--f); color: var(--accent); }
+    .opt[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .opt[aria-pressed="true"] kbd { background: var(--accent); color: #fff; border-color: rgba(255, 255, 255, .6); }
+    .opt[aria-pressed="true"]::after { content: "✓"; margin-left: auto; font-weight: 700; }
+
+    .field { display: block; margin: 0 0 22px; }
+    .field span { display: block; font-size: 15px; color: var(--ink-2); margin-bottom: 4px; }
+    .inp { width: 100%; border: 0; border-bottom: 1.5px solid #c5ccd6; padding: 8px 0; font-size: clamp(20px, 3.4vw, 24px); background: transparent; outline: none; color: var(--accent); border-radius: 0; }
+    .inp::placeholder { color: #b5bdc9; }
+    .inp:focus { border-bottom-color: var(--accent); }
+    .phone { display: flex; gap: 12px; align-items: flex-end; }
+    .phone select { flex: none; width: 116px; border: 0; border-bottom: 1.5px solid #c5ccd6; padding: 10px 0; font-size: 17px; background: transparent; color: var(--accent); outline: none; border-radius: 0; }
+    .phone select:focus { border-bottom-color: var(--accent); }
+
+    .row { display: flex; align-items: center; gap: 14px; margin-top: 22px; }
+    .ok { padding: 10px 20px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font-size: 17px; font-weight: 600; cursor: pointer; }
+    .ok:disabled { opacity: .6; cursor: default; }
+    .hint { color: var(--mute); font-size: 13px; }
+    .hint b { font-weight: 600; }
+    .err { display: none; align-items: center; gap: 8px; margin-top: 14px; padding: 6px 10px; width: fit-content; border-radius: 6px; background: var(--err-bg); color: var(--err); font-size: 14px; }
+    .err.on { display: inline-flex; }
+    .legal { margin: 16px 0 0; color: var(--mute); font-size: 12.5px; line-height: 1.5; max-width: 520px; }
+    .legal a { color: inherit; }
+
+    .end { text-align: center; }
+    .end .pic { max-width: 620px; margin: 0 auto 22px; }
+    .end h2 { font: 600 clamp(24px, 4.4vw, 32px)/1.2 var(--f-d); margin: 0 0 10px; }
+    .end p { color: var(--ink-2); font-size: 17px; line-height: 1.55; margin: 0 auto 22px; max-width: 520px; }
+    .end .ok { display: inline-block; text-decoration: none; padding: 12px 26px; }
+
+    .nav { position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); display: flex; gap: 2px; z-index: 10; }
+    .nav button { width: 38px; height: 34px; border: 0; background: var(--accent); color: #fff; cursor: pointer; display: grid; place-items: center; }
+    .nav button:first-child { border-radius: 6px 0 0 6px; }
+    .nav button:last-child { border-radius: 0 6px 6px 0; }
+    .nav button:disabled { opacity: .35; cursor: default; }
+    .foot { position: fixed; left: 16px; bottom: max(18px, env(safe-area-inset-bottom)); right: 110px; color: #9ca3af; font-size: 11px; line-height: 1.4; z-index: 5; }
+    .foot a { color: inherit; }
+    .hp { position: absolute; left: -9999px; }
+
+    @media (max-width: 560px) {
+      main { align-items: flex-start; padding-top: 10px; }
+      .sub, .body { margin-left: 0; }
+      .q { font-size: 20px; }
+      .pic { margin-top: 10px; }
+      .foot { position: static; padding: 0 16px 24px; text-align: center; }
+      .nav, .hint { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { .step.on { animation: none; } .bar i { transition: none; } }
+  </style>
+  <script src="/registro/proyectos.js?v=20261216a"></script>
+</head>
+<body>
+  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+  <header>
+    <p class="pname" id="pname"></p>
+    <p class="pmeta" id="pmeta"></p>
+  </header>
+  <main>
+    <form id="f" novalidate autocomplete="on"></form>
+  </main>
+  <div class="nav" aria-label="Navegación">
+    <button type="button" id="prev" aria-label="Anterior"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m18 15-6-6-6 6"/></svg></button>
+    <button type="button" id="next" aria-label="Siguiente"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button>
+  </div>
+  <p class="foot" id="foot"></p>
+
+  <script>
+  (function () {
+    "use strict";
+    var CFG = window.REGISTRO || { proyectos: {} };
+    var qs = new URLSearchParams(location.search);
+    var key = qs.get("p") || CFG.porDefecto;
+    var P = CFG.proyectos[key] || CFG.proyectos[CFG.porDefecto];
+    if (!P) { document.body.textContent = "Proyecto no encontrado."; return; }
+    var IMG = P.imagenes || {};
+    var LANG = (qs.get("lang") || P.lang || "es").slice(0, 2) === "en" ? "en" : "es";
+    var ENDPOINT = "/crm/api.php?action=lead";
+
+    var T = {
+      es: {
+        tipo: "¿Qué tipo de propiedad te interesa más?",
+        motivo: "¿Cuál es el motivo principal de la compra?",
+        motivos: ["Vivienda habitual", "Segunda residencia / vacaciones", "Inversión para alquilar", "Para mi empresa"],
+        cuando: "¿Cuándo tienes pensado comprar?",
+        cuandos: ["En menos de 1 mes", "En 1–2 meses", "En unos 3 meses", "Más adelante"],
+        presupuesto: "¿Cuál es tu presupuesto?",
+        pagos: "¿Te interesa un plan de pagos flexible?",
+        sino: ["Sí", "No"],
+        contacto: "¿Cómo prefieres que te contactemos?",
+        contactos: ["WhatsApp", "Llamada", "Email"],
+        whatsapp: "Déjanos tu WhatsApp y te enviamos los vídeos y la presentación del proyecto.",
+        datos: "Tus datos de contacto para enviarte la información y organizar una visita.",
+        nombre: "Nombre", apellidos: "Apellidos", email: "Email",
+        phNombre: "Ana", phApellidos: "García", phEmail: "nombre@ejemplo.com", phTel: "600 123 456",
+        ciudad: "¿En qué ciudad vives?", phCiudad: "Escribe tu respuesta aquí…",
+        ok: "OK", enviar: "Enviar", enviando: "Enviando…", pulsa: "pulsa <b>Intro ↵</b>",
+        errElige: "Elige una opción", errRellena: "Rellena este campo", errTel: "Revisa el número", errEmail: "Revisa el email", errRed: "No se ha podido enviar. Inténtalo de nuevo.",
+        legal: 'Al enviar aceptas la <a href="/privacidad/" target="_blank" rel="noopener">política de privacidad</a>. Usaremos tus datos solo para enviarte información de este proyecto.',
+        finT: "¡Gracias! Ya tenemos tu solicitud",
+        finP: "Te enviamos la presentación de {p} por email y te escribimos en breve para resolver tus dudas.",
+        finPsin: "Te escribimos en breve con la presentación y la disponibilidad de {p}.",
+        descargar: "Descargar la presentación",
+        foot: "Información comercial facilitada por un agente inmobiliario registrado en Dubái (RERA 97799). Las imágenes son ilustrativas del proyecto. · ",
+        priv: "Privacidad", promotor: "Promotor"
+      },
+      en: {
+        tipo: "Which type of property are you most interested in?",
+        motivo: "What is your main reason for buying?",
+        motivos: ["Primary residence", "Vacation home", "Rental investment", "Business use"],
+        cuando: "When are you planning to purchase?",
+        cuandos: ["Within 1 month", "1–2 months", "Within 3 months", "Later on"],
+        presupuesto: "What is your budget range?",
+        pagos: "Are you interested in flexible payment plans?",
+        sino: ["Yes", "No"],
+        contacto: "What is your preferred way to be contacted?",
+        contactos: ["WhatsApp", "Phone call", "Email"],
+        whatsapp: "Share your WhatsApp number and we will send you the property videos and the brochure.",
+        datos: "Your contact details, so we can send you the information and arrange a visit.",
+        nombre: "First name", apellidos: "Last name", email: "Email",
+        phNombre: "Jane", phApellidos: "Smith", phEmail: "name@example.com", phTel: "50 123 4567",
+        ciudad: "Which city do you live in?", phCiudad: "Type your answer here…",
+        ok: "OK", enviar: "Submit", enviando: "Sending…", pulsa: "press <b>Enter ↵</b>",
+        errElige: "Please choose an option", errRellena: "Please fill this in", errTel: "Please check the number", errEmail: "Please check the email", errRed: "Could not send. Please try again.",
+        legal: 'By submitting you accept the <a href="/privacidad/" target="_blank" rel="noopener">privacy policy</a>. We will only use your data to send you information about this project.',
+        finT: "Thank you! We have your request",
+        finP: "We have emailed you the {p} brochure and will be in touch shortly.",
+        finPsin: "We will be in touch shortly with the brochure and availability for {p}.",
+        descargar: "Download the brochure",
+        foot: "Commercial information provided by a real estate agent registered in Dubai (RERA 97799). Images are illustrative of the project. · ",
+        priv: "Privacy", promotor: "Developer"
+      }
+    }[LANG];
+    document.documentElement.lang = LANG;
+
+    var PAISES = [
+      ["+34", "🇪🇸", "España"], ["+971", "🇦🇪", "EAU"], ["+52", "🇲🇽", "México"], ["+57", "🇨🇴", "Colombia"], ["+54", "🇦🇷", "Argentina"],
+      ["+1", "🇺🇸", "EE. UU. / Canadá"], ["+56", "🇨🇱", "Chile"], ["+51", "🇵🇪", "Perú"], ["+58", "🇻🇪", "Venezuela"], ["+593", "🇪🇨", "Ecuador"],
+      ["+598", "🇺🇾", "Uruguay"], ["+595", "🇵🇾", "Paraguay"], ["+591", "🇧🇴", "Bolivia"], ["+506", "🇨🇷", "Costa Rica"], ["+507", "🇵🇦", "Panamá"],
+      ["+502", "🇬🇹", "Guatemala"], ["+503", "🇸🇻", "El Salvador"], ["+504", "🇭🇳", "Honduras"], ["+505", "🇳🇮", "Nicaragua"], ["+1809", "🇩🇴", "R. Dominicana"],
+      ["+1787", "🇵🇷", "Puerto Rico"], ["+44", "🇬🇧", "Reino Unido"], ["+33", "🇫🇷", "Francia"], ["+49", "🇩🇪", "Alemania"], ["+39", "🇮🇹", "Italia"],
+      ["+351", "🇵🇹", "Portugal"], ["+41", "🇨🇭", "Suiza"], ["+31", "🇳🇱", "Países Bajos"], ["+32", "🇧🇪", "Bélgica"], ["+966", "🇸🇦", "Arabia Saudí"],
+      ["+974", "🇶🇦", "Catar"], ["+965", "🇰🇼", "Kuwait"], ["+968", "🇴🇲", "Omán"], ["+973", "🇧🇭", "Baréin"], ["+91", "🇮🇳", "India"], ["+7", "🇷🇺", "Rusia"]
+    ];
+
+    function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+    // Pasos: tipo "opts" (eliges y avanza solo) o "input" (escribes y pulsas OK).
+    var STEPS = [
+      { id: "tipo", kind: "opts", q: T.tipo, opts: P.tipos || [] },
+      { id: "motivo", kind: "opts", q: T.motivo, opts: T.motivos },
+      { id: "cuando", kind: "opts", q: T.cuando, opts: T.cuandos },
+      { id: "presupuesto", kind: "opts", q: T.presupuesto, opts: P.presupuestos || [] },
+      { id: "pagos", kind: "opts", q: T.pagos, opts: T.sino },
+      { id: "contacto", kind: "opts", q: T.contacto, opts: T.contactos },
+      { id: "whatsapp", kind: "input", q: T.whatsapp },
+      { id: "datos", kind: "input", q: T.datos },
+      { id: "ciudad", kind: "input", q: T.ciudad, last: true }
+    ].filter(function (s) { return s.kind !== "opts" || s.opts.length; });
+
+    var data = {}, cur = 0, sending = false;
+    var form = document.getElementById("f");
+
+    document.title = P.nombre + (LANG === "en" ? " · Register your interest" : " · Registro de interés");
+    document.getElementById("pname").textContent = P.nombre;
+    document.getElementById("pmeta").textContent = [P.zona, P.promotor ? T.promotor + ": " + P.promotor : ""].filter(Boolean).join(" · ");
+    document.getElementById("foot").innerHTML = esc(T.foot) + '<a href="/privacidad/" target="_blank" rel="noopener">' + T.priv + "</a>";
+
+    function pic(id) { return IMG[id] ? '<div class="pic"><img src="' + esc(IMG[id]) + '" alt="" ' + (id === STEPS[0].id ? 'fetchpriority="high"' : 'loading="lazy"') + "></div>" : ""; }
+    function head(s, i) { return '<p class="q"><span class="n">' + (i + 1) + '</span><span>' + esc(s.q) + ' <span class="req">*</span></span></p>'; }
+    function okRow(s) { return '<div class="row"><button class="ok" type="submit">' + (s.last ? T.enviar : T.ok) + '</button><span class="hint">' + T.pulsa + "</span></div>"; }
+
+    form.innerHTML = STEPS.map(function (s, i) {
+      var h = '<section class="step" data-i="' + i + '" aria-label="' + esc(s.q) + '">' + head(s, i) + '<div class="body">' + pic(s.id);
+      if (s.kind === "opts") {
+        h += '<div class="opts" role="group">' + s.opts.map(function (o, j) {
+          return '<button type="button" class="opt" aria-pressed="false" data-v="' + esc(o) + '"><kbd>' + String.fromCharCode(65 + j) + "</kbd>" + esc(o) + "</button>";
+        }).join("") + "</div>";
+      } else if (s.id === "whatsapp") {
+        h += '<div class="phone"><select name="pais" aria-label="País">' + PAISES.map(function (p) {
+          return '<option value="' + p[0] + '"' + (p[0] === (P.prefijo || "+34") ? " selected" : "") + ">" + p[1] + " " + p[0] + "</option>";
+        }).join("") + '</select><input class="inp" name="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="' + T.phTel + '" aria-label="WhatsApp" /></div>' + okRow(s);
+      } else if (s.id === "datos") {
+        h += '<label class="field"><span>' + T.nombre + ' *</span><input class="inp" name="nombre" autocomplete="given-name" placeholder="' + T.phNombre + '" /></label>' +
+          '<label class="field"><span>' + T.apellidos + ' *</span><input class="inp" name="apellidos" autocomplete="family-name" placeholder="' + T.phApellidos + '" /></label>' +
+          '<label class="field"><span>' + T.email + ' *</span><input class="inp" name="email" type="email" inputmode="email" autocomplete="email" placeholder="' + T.phEmail + '" /></label>' + okRow(s);
+      } else if (s.id === "ciudad") {
+        h += '<input class="inp" name="ciudad" autocomplete="address-level2" placeholder="' + T.phCiudad + '" aria-label="' + esc(T.ciudad) + '" />' +
+          '<input class="hp" name="web" tabindex="-1" autocomplete="off" aria-hidden="true" />' + okRow(s) + '<p class="legal">' + T.legal + "</p>";
+      }
+      return h + '<p class="err" role="alert"></p></div></section>';
+    }).join("") +
+      '<section class="step end" data-i="' + STEPS.length + '">' + pic("final") + "<h2>" + esc(T.finT) + "</h2><p id=\"finp\"></p>" +
+      (P.folleto ? '<a class="ok" href="' + esc(P.folleto) + '" target="_blank" rel="noopener" download>' + esc(T.descargar) + "</a>" : "") + "</section>";
+
+    var steps = form.querySelectorAll(".step");
+    var prevB = document.getElementById("prev"), nextB = document.getElementById("next"), bar = document.getElementById("bar");
+
+    function show(i, back) {
+      steps[cur].classList.remove("on", "back");
+      cur = i;
+      var el = steps[cur];
+      el.classList.toggle("back", !!back);
+      el.classList.add("on");
+      bar.style.width = Math.round(cur / STEPS.length * 100) + "%";
+      prevB.disabled = cur === 0 || cur === STEPS.length;
+      nextB.disabled = cur >= STEPS.length;
+      window.scrollTo(0, 0);
+      var inp = el.querySelector(".inp");
+      if (inp && window.matchMedia("(min-width: 700px)").matches) setTimeout(function () { inp.focus({ preventScroll: true }); }, 350);
+    }
+    function err(msg) { var e = steps[cur].querySelector(".err"); if (!e) return; e.textContent = "⚠ " + msg; e.classList.toggle("on", !!msg); if (!msg) e.textContent = ""; }
+
+    function valid() {
+      var s = STEPS[cur], el = steps[cur];
+      if (s.kind === "opts") { if (!data[s.id]) { err(T.errElige); return false; } return true; }
+      if (s.id === "whatsapp") {
+        var n = el.querySelector("[name=tel]").value.replace(/[^\d]/g, "");
+        if (n.length < 6 || n.length > 14) { err(T.errTel); return false; }
+        data.telefono = el.querySelector("[name=pais]").value + " " + el.querySelector("[name=tel]").value.trim();
+        return true;
+      }
+      if (s.id === "datos") {
+        var nom = el.querySelector("[name=nombre]").value.trim(), ape = el.querySelector("[name=apellidos]").value.trim(), em = el.querySelector("[name=email]").value.trim();
+        if (!nom || !ape) { err(T.errRellena); return false; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { err(T.errEmail); return false; }
+        data.nombre = nom + " " + ape; data.email = em; return true;
+      }
+      if (s.id === "ciudad") {
+        var c = el.querySelector("[name=ciudad]").value.trim();
+        if (!c) { err(T.errRellena); return false; }
+        data.ciudad = c; return true;
+      }
+      return true;
+    }
+    function next() {
+      if (cur >= STEPS.length || sending) return;
+      if (!valid()) return;
+      err("");
+      if (STEPS[cur].last) submit(); else show(cur + 1);
+    }
+
+    form.addEventListener("click", function (e) {
+      var b = e.target.closest(".opt"); if (!b) return;
+      var s = STEPS[cur];
+      steps[cur].querySelectorAll(".opt").forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+      data[s.id] = b.getAttribute("data-v");
+      err("");
+      setTimeout(function () { if (STEPS[cur] === s) next(); }, 320);
+    });
+    form.addEventListener("submit", function (e) { e.preventDefault(); next(); });
+    form.addEventListener("input", function () { err(""); });
+    prevB.addEventListener("click", function () { if (cur > 0 && cur < STEPS.length) show(cur - 1, true); });
+    nextB.addEventListener("click", next);
+    document.addEventListener("keydown", function (e) {
+      if (cur >= STEPS.length || e.metaKey || e.ctrlKey || e.altKey) return;
+      var s = STEPS[cur];
+      if (s.kind === "opts") {
+        var k = e.key.toUpperCase();
+        if (k.length === 1 && k >= "A" && k <= "Z") { var o = steps[cur].querySelectorAll(".opt")[k.charCodeAt(0) - 65]; if (o) { e.preventDefault(); o.click(); } }
+        else if (e.key === "Enter") { e.preventDefault(); next(); }
+      }
+    });
+
+    // Píxel de Meta (solo si hay ID en proyectos.js)
+    if (CFG.pixel && /^\d+$/.test(CFG.pixel)) {
+      !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = "2.0"; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
+      fbq("init", CFG.pixel); fbq("track", "PageView");
+    }
+
+    function submit() {
+      sending = true;
+      var btn = steps[cur].querySelector(".ok"); btn.disabled = true; btn.textContent = T.enviando;
+      var payload = {
+        formulario: "registro",
+        proyecto: P.nombre + (P.zona ? " · " + P.zona : ""),
+        nombre: data.nombre, email: data.email, telefono: data.telefono,
+        presupuesto: data.presupuesto || "", objetivo: data.motivo || "",
+        mensaje: [
+          "Tipo: " + (data.tipo || "-"), "Motivo: " + (data.motivo || "-"), "Compra: " + (data.cuando || "-"),
+          "Presupuesto: " + (data.presupuesto || "-"), "Plan de pagos: " + (data.pagos || "-"),
+          "Contacto preferido: " + (data.contacto || "-"), "Ciudad: " + (data.ciudad || "-")
+        ].join("\n"),
+        web: form.querySelector("[name=web]").value
+      };
+      ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "fbclid"].forEach(function (k) { if (qs.get(k)) payload[k] = qs.get(k).slice(0, 200); });
+      if (!payload.utm_source && /fbclid=/.test(location.search)) payload.utm_source = "meta";
+      fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (j) {
+          document.getElementById("finp").textContent = (j && j.guia === "email" ? T.finP : T.finPsin).replace("{p}", P.nombre);
+          if (window.fbq) fbq("track", "Lead", { content_name: P.nombre });
+          bar.style.width = "100%";
+          show(STEPS.length);
+        })
+        .catch(function () { err(T.errRed); btn.disabled = false; btn.textContent = T.enviar; })
+        .then(function () { sending = false; });
+    }
+
+    show(0);
+  })();
+  </script>
+</body>
+</html>

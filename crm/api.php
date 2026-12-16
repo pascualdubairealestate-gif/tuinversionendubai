@@ -93,10 +93,11 @@ if ($action === 'lead') {
   if (!rate('lead', 20, 3600) || !rate('lead10', 5, 600)) json_out(['error' => 'rate'], 429);
 
   $form = cut($b['formulario'] ?? 'web', 30);
-  $origen = $form === 'solicitud' ? 'Formulario' : 'Web';
-  $formTag = ['guia' => 'guía', 'newsletter' => 'boletín', 'consultoria' => 'consultoría', 'dossier' => 'dossier', 'solicitud' => 'formulario'][$form] ?? 'web';
+  $campana = $form === 'solicitud' || $form === 'registro'; // formularios para anuncios: el origen sale del enlace
+  $origen = $campana ? 'Formulario' : 'Web';
+  $formTag = ['guia' => 'guía', 'newsletter' => 'boletín', 'consultoria' => 'consultoría', 'dossier' => 'dossier', 'solicitud' => 'formulario', 'registro' => 'registro proyecto'][$form] ?? 'web';
   // Formulario /solicitud/: si el enlace lleva ?utm_source=instagram (o meta, youtube…), ese es el origen.
-  if ($form === 'solicitud') {
+  if ($campana) {
     $src = strtolower((string) ($b['utm_source'] ?? ''));
     if (preg_match('/insta|^ig$|meta|facebook|^fb$/', $src)) $origen = 'Meta'; // Instagram y Facebook son de Meta
     elseif (strpos($src, 'youtube') !== false || $src === 'yt') $origen = 'YouTube';
@@ -149,7 +150,7 @@ if ($action === 'lead') {
   }
   // Se contesta YA al visitante. El correo de la guía y el reenvío al CRM de la agencia van después, sin hacerle esperar.
   $docKey = '';
-  if ($form === 'dossier' && stripos((string) ($b['proyecto'] ?? ''), 'Ardee Views') !== false) $docKey = 'ardee-views';
+  if (($form === 'dossier' || $form === 'registro') && stripos((string) ($b['proyecto'] ?? ''), 'Ardee Views') !== false) $docKey = 'ardee-views';
   $sendMail = ($form === 'guia' || $docKey) && filter_var($email, FILTER_VALIDATE_EMAIL) && rate('guiamail', 5, 3600);
   $fwd = agencia_on() ? agencia_payload($b) : null;
   $resp = $sendMail ? ['ok' => true, 'guia' => 'email'] : ['ok' => true];
