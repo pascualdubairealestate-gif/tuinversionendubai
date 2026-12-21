@@ -446,6 +446,11 @@ if ($action === 'templates') {
   require_auth(false);
   $list = store_read('plantillas', default_templates());
   // Una sola vez: añade la plantilla de Meta a las listas guardadas antes de que existiera.
+  // Una sola vez: añade la plantilla «Leads que no hemos podido contactar»
+  if (empty(config()['tpl_sincontacto'])) {
+    with_lock('config', function () { $c = config(); $c['tpl_sincontacto'] = 1; store_write('config', $c); });
+    if (!in_array('tsincontacto', array_column($list, 'id'), true)) { array_unshift($list, SINCONTACTO_TEMPLATE); store_write('plantillas', $list); }
+  }
   if (empty(config()['tpl_meta'])) {
     with_lock('config', function () { $c = config(); $c['tpl_meta'] = 1; store_write('config', $c); });
     if (!in_array('tmeta', array_column($list, 'id'), true)) { $list[] = META_TEMPLATE; store_write('plantillas', $list); }

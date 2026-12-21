@@ -778,24 +778,29 @@
 
   // Correo con diseño (tablas y estilos en línea, como lo necesitan Gmail y Mail).
   function linkify(t) {
-    return t.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)»])/g, '<a href="$1" style="color:#b35f00;">$1</a>');
+    return t.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)»])/g, '<a href="$1" style="color:#b35f00;">$1</a>').replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); // **texto** = negrita
   }
   function mailParts() {
     var tg = mailTarget(), lead = S.mail.boletin ? {} : tg.lead;
     var subj = fillVars(S.mail.asunto, lead || {}), body = fillVars(S.mail.cuerpo, lead || {});
-    if (!lead || !lead.nombre) body = body.replace(/^Hola ,/m, "Hola,");
-    return { subj: subj, body: body };
+    if (!lead || !lead.nombre) body = body.replace(/^Hola ([,:])/m, "Hola$1");
+    // body: texto sin las marcas (**negrita** y la línea [foto], que dice dónde va la imagen)
+    return { subj: subj, body: body.replace(/\*\*(.+?)\*\*/g, "$1").replace(/^\s*\[foto\]\s*\n?/gim, ""), raw: body };
   }
   function designHtml(preview) {
     var f = "font-family:Helvetica,Arial,sans-serif;";
     var img = S.mail.imagen ? (preview && window.CRM_PREVIEW_IMG ? window.CRM_PREVIEW_IMG : (/^https?:/.test(S.mail.imagen) ? S.mail.imagen : location.origin + S.mail.imagen)) : "";
-    var paras = mailParts().body.replace(/\r/g, "").split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(Boolean);
-    var foot = "", out = [], waDone = false, imgDone = !img;
+    var paras = mailParts().raw.replace(/\r/g, "").split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(Boolean);
+    var foot = "", out = [], waDone = false, imgDone = !img, fotoAt = paras.indexOf("[foto]") > -1;
     var btn = '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px 0 18px;"><tr><td style="border-radius:999px;background:#25d366;">' +
       '<a href="' + WA_LINK + '" style="display:inline-block;padding:13px 26px;' + f + 'font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:999px;">Escríbeme por WhatsApp</a></td></tr></table>';
     var sign = /^(un abrazo|un saludo|saludos|gracias|atentamente)/i;
     paras.forEach(function (p, i) {
       if (/^si no quieres recibir/i.test(p)) { foot = p; return; }
+      if (p === "[foto]") {
+        if (img && !imgDone) out.push('<img src="' + esc(img) + '" width="504" alt="Dubái" style="display:block;width:100%;max-width:504px;height:auto;border-radius:10px;border:0;margin:6px 0 22px;" />');
+        imgDone = true; return;
+      }
       if (S.mail.boton && !waDone && sign.test(p)) { out.push(btn); waDone = true; }
       var lines = p.split("\n");
       var bullets = lines.filter(function (l) { return /^\s*[·\-•]\s+/.test(l); });
@@ -808,7 +813,10 @@
             return '<tr><td width="22" valign="top" style="padding:8px 0;color:#f7931e;font-size:18px;line-height:1.2;">●</td><td valign="top" style="padding:8px 0;border-top:1px solid #eee8de;">' + linkify(esc(l.replace(/^\s*[·\-•]\s+/, ""))) + "</td></tr>";
           }).join("") + "</table>";
       } else if (S.mail.boton && !waDone && p.indexOf("wa.me/") > -1) {
-        html = '<p style="margin:0 0 12px;">' + linkify(esc(p.replace(/:?\s*https?:\/\/wa\.me\/\S+/, "."))).replace(/\n/g, "<br>") + "</p>" + btn;
+        // Si el texto trae su propio enlace de WhatsApp (p. ej. el de Isabel), el botón lleva a ese número
+        var own = (p.match(/https?:\/\/wa\.me\/\S+/) || [])[0];
+        var b2 = own && own.indexOf(WA_LINK) !== 0 ? btn.replace(WA_LINK, own.replace(/"/g, "%22")).replace("Escríbeme por WhatsApp", "Escribir por WhatsApp") : btn;
+        html = '<p style="margin:0 0 12px;">' + linkify(esc(p.replace(/:?\s*https?:\/\/wa\.me\/\S+/, "."))).replace(/\n/g, "<br>") + "</p>" + b2;
         waDone = true;
       } else if (sign.test(p)) {
         var sl = p.split("\n");
@@ -817,7 +825,7 @@
         html = '<p style="margin:0 0 14px;">' + linkify(esc(p)).replace(/\n/g, "<br>") + "</p>";
       }
       out.push(html);
-      if (!imgDone && (i === 1 || paras.length < 3)) {
+      if (!imgDone && !fotoAt && (i === 1 || paras.length < 3)) {
         out.push('<img src="' + esc(img) + '" width="504" alt="Dubái" style="display:block;width:100%;max-width:504px;height:auto;border-radius:10px;border:0;margin:6px 0 18px;" />');
         imgDone = true;
       }
