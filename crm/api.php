@@ -446,6 +446,8 @@ if ($action === 'templates') {
   require_auth(false);
   $list = store_read('plantillas', default_templates());
   // Una sola vez: añade la plantilla de Meta a las listas guardadas antes de que existiera.
+  // La plantilla «Leads que no hemos podido contactar» es de Isabel
+  foreach ($list as $i => $t) if (($t['id'] ?? '') === 'tsincontacto' && empty($t['grupo'])) { $list[$i]['grupo'] = 'Isabel'; store_write('plantillas', $list); }
   // Una sola vez: añade la plantilla «Leads que no hemos podido contactar»
   if (empty(config()['tpl_sincontacto'])) {
     with_lock('config', function () { $c = config(); $c['tpl_sincontacto'] = 1; store_write('config', $c); });
@@ -464,7 +466,7 @@ if ($action === 'tpl_save' && $method === 'POST') {
   $list = with_lock('plantillas', function () use ($b) {
     $list = store_read('plantillas', default_templates());
     $t = ['id' => cut($b['id'] ?? '', 20) ?: 't' . bin2hex(random_bytes(4)), 'nombre' => cut($b['nombre'] ?? '', 120) ?: 'Sin nombre', 'asunto' => cut($b['asunto'] ?? '', 200), 'cuerpo' => cut($b['cuerpo'] ?? '', 8000),
-      'imagen' => preg_match('#^(https://|/)[^\s"<>]+$#', cut($b['imagen'] ?? '', 300)) ? cut($b['imagen'], 300) : '', 'boton' => !empty($b['boton'])];
+      'imagen' => preg_match('#^(https://|/)[^\s"<>]+$#', cut($b['imagen'] ?? '', 300)) ? cut($b['imagen'], 300) : '', 'boton' => !empty($b['boton']), 'grupo' => cut($b['grupo'] ?? '', 60) ?: 'Pascual'];
     $found = false;
     foreach ($list as $i => $x) if ($x['id'] === $t['id']) { $list[$i] = $t; $found = true; }
     if (!empty($b['borrar'])) $list = array_values(array_filter($list, function ($x) use ($t) { return $x['id'] !== $t['id']; }));
