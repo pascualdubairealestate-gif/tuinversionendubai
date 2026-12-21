@@ -687,11 +687,9 @@
     $("#main").innerHTML =
       '<div class="mail-grid">' +
       '<section class="panel"><header class="panel-h"><h3>Plantillas</h3><button class="btn ghost sm" data-act="tpl-new">+ Nueva</button></header><ul class="tpl-list">' +
-      tplGroups().map(function (g) {
-        return '<li class="tpl-group">Plantillas ' + esc(g) + "</li>" + S.tpls.filter(function (t) { return tplGroup(t) === g; }).map(function (t) {
-          return '<li><button class="tpl' + (S.mail.tpl === t.id ? " is-on" : "") + '" data-tpl="' + esc(t.id) + '"><b>' + esc(t.nombre) + "</b><small>" + esc(t.asunto) + "</small></button>" +
-            '<button class="btn icon sm" data-act="tpl-edit" data-id="' + esc(t.id) + '" aria-label="Editar plantilla">✎</button></li>';
-        }).join("");
+      S.tpls.map(function (t) {
+        return '<li><button class="tpl' + (S.mail.tpl === t.id ? " is-on" : "") + '" data-tpl="' + esc(t.id) + '"><b>' + esc(t.nombre) + "</b><small>" + esc(t.asunto) + "</small></button>" +
+          '<button class="btn icon sm" data-act="tpl-edit" data-id="' + esc(t.id) + '" aria-label="Editar plantilla">✎</button></li>';
       }).join("") + '</ul><p class="muted small">Usa <code>{nombre}</code> y <code>{proyecto}</code>: se rellenan con los datos del contacto.</p></section>' +
       '<section class="panel compose"><header class="panel-h"><h3>Redactar</h3></header>' +
       '<form id="mail-form" autocomplete="off">' +
@@ -885,16 +883,6 @@
     saveLead(tg.lead.id, { nota: "✉ Email enviado: " + fillVars(S.mail.asunto, tg.lead) }, true).catch(function () {});
   }
 
-  // Plantillas agrupadas por persona: Pascual primero y luego el resto (Isabel…)
-  function tplGroup(t) { return t.grupo || "Pascual"; }
-  function tplGroups() {
-    var gs = ["Pascual"];
-    (S.usuarios || []).forEach(function (u) { var n = u.nombre.split(" ")[0]; if (gs.indexOf(n) < 0) gs.push(n); });
-    S.tpls.forEach(function (t) { if (gs.indexOf(tplGroup(t)) < 0) gs.push(tplGroup(t)); });
-    var mine = S.usuario ? S.usuario.nombre.split(" ")[0] : "";
-    if (mine && gs.indexOf(mine) > 0) { gs.splice(gs.indexOf(mine), 1); gs.unshift(mine); } // cada uno ve primero las suyas
-    return gs.filter(function (g) { return S.tpls.some(function (t) { return tplGroup(t) === g; }); });
-  }
   function openTemplate(id) {
     var t = id ? S.tpls.filter(function (x) { return x.id === id; })[0] : { id: "", nombre: "", asunto: "", cuerpo: "" };
     S.open = "__tpl";
@@ -902,14 +890,6 @@
     $(".drawer-panel").innerHTML = '<form id="tpl-form"><header class="d-head"><h2 id="d-title">' + (t.id ? "Editar plantilla" : "Nueva plantilla") + '</h2><button type="button" class="btn icon" data-close aria-label="Cerrar">✕</button></header>' +
       '<input type="hidden" name="id" value="' + esc(t.id) + '" />' +
       '<label class="f"><span>Nombre de la plantilla</span><input name="nombre" required value="' + esc(t.nombre) + '" /></label>' +
-      (function () {
-        var cur = t.id ? tplGroup(t) : (S.usuario ? S.usuario.nombre.split(" ")[0] : "Pascual");
-        var gs = ["Pascual"].concat((S.usuarios || []).map(function (u) { return u.nombre.split(" ")[0]; }));
-        if (gs.indexOf(cur) < 0) gs.push(cur);
-        return '<label class="f"><span>De quién es</span><select name="grupo">' + gs.filter(function (g, i) { return gs.indexOf(g) === i; }).map(function (g) {
-          return "<option" + (g === cur ? " selected" : "") + ">" + esc(g) + "</option>";
-        }).join("") + "</select></label>";
-      })() +
       '<label class="f"><span>Asunto</span><input name="asunto" value="' + esc(t.asunto) + '" /></label>' +
       '<label class="f"><span>Mensaje</span><textarea name="cuerpo" rows="14">' + esc(t.cuerpo) + "</textarea></label>" +
       '<label class="chk"><input type="checkbox" name="imagen" value="' + esc(t.imagen || EMAIL_IMG) + '"' + (t.imagen ? " checked" : "") + " /> Incluir la foto de Dubái</label>" +
