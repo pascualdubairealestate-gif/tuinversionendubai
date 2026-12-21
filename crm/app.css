@@ -615,3 +615,8 @@ tbody tr:last-child td { border-bottom: 0; }
 .send-doc { display: grid; gap: 10px; margin: 0 0 16px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .send-doc h3 { font-size: 14px; font-weight: 800; }
 #send-doc-form select, #send-doc-form textarea { text-transform: none; }
+
+/* iPhone/iPad: con letra menor de 16 px, Safari hace zoom al tocar un campo y la ficha se queda ampliada */
+@media (pointer: coarse) {
+  input, select, textarea { font-size: 16px !important; }
+}
