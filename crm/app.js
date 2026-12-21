@@ -1158,6 +1158,21 @@
     return '<label class="f"><span>Origen</span><select name="origen">' + (cur ? "" : '<option value="" selected>Sin origen: elige uno</option>') +
       opts.map(function (o) { return '<option value="' + esc(o) + '"' + (o === cur ? " selected" : "") + ">" + esc(oName(o)) + "</option>"; }).join("") + "</select></label>";
   }
+  // Ficha del contacto: enviarle por email la guía, una presentación o un documento de «Documentos»
+  function sendDocPanel(l) {
+    var mine = (S.docs || []).filter(function (d) { return d.lead === l.id; });
+    var rest = (S.docs || []).filter(function (d) { return d.lead !== l.id; });
+    var opt = function (d) { return '<option value="doc:' + esc(d.id) + '">' + esc(d.nombre) + (d.tamano > 15 * 1048576 ? " (demasiado grande)" : "") + "</option>"; };
+    return '<div class="send-doc" id="send-doc-form"><h3>Enviar por email a ' + esc(l.email) + "</h3>" +
+      '<label class="f"><span>Qué le envías</span><select id="sd-que"><option value="">Elige…</option>' +
+      '<optgroup label="Guía y presentaciones"><option value="guia">Guía «Los 10 pasos para invertir en Dubái»</option><option value="proj:ardee-views">Presentación de Ardee Views · Al Marjan Island</option></optgroup>' +
+      (mine.length ? '<optgroup label="Documentos de este contacto">' + mine.map(opt).join("") + "</optgroup>" : "") +
+      (rest.length ? '<optgroup label="Documentos">' + rest.map(opt).join("") + "</optgroup>" : "") + "</select></label>" +
+      '<label class="f sd-msg" hidden><span>Mensaje (opcional)</span><textarea id="sd-msg" rows="3" placeholder="Te adjunto … como te comenté."></textarea></label>' +
+      '<p class="muted small">La guía y la presentación van con su correo ya diseñado. Los documentos van adjuntos (hasta 15 MB).</p>' +
+      '<div class="quick"><button class="btn primary sm" type="button" data-act="senddoc-go">Enviar</button><button class="btn ghost sm" type="button" data-act="lead-senddoc">Cancelar</button></div></div>';
+  }
+
   function select(name, label, val, arr) {
     var opts = val && arr.indexOf(val) < 0 ? [val].concat(arr) : arr;
     return '<label class="f"><span>' + label + '</span><select name="' + name + '">' + opts.map(function (o) {
@@ -1180,6 +1195,7 @@
       wa ? '<a class="btn wa sm" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : "",
       l.telefono ? '<a class="btn ghost sm" href="tel:' + esc(l.telefono.replace(/[^\d+]/g, "")) + '">Llamar</a>' : "",
       l.email ? '<button type="button" class="btn ghost sm" data-act="lead-mail">Email</button>' : "",
+      l.email && l.id && !S.usuario && !S.invitado ? '<button type="button" class="btn ghost sm" data-act="lead-senddoc">📎 Enviar documento</button>' : "",
       l.id ? '<a class="btn ghost sm" href="' + gcalLink((l.proxima_accion || "Seguimiento") + " · " + (l.nombre || l.email), l.seguimiento || today(), [l.telefono, l.email, l.proyecto].filter(Boolean).join(" · ")) + '" target="_blank" rel="noopener">' + ICON.cal + " Agendar</a>" : ""
     ].join("");
     var stages = Object.keys(S.stages).map(function (k) {
@@ -1195,7 +1211,7 @@
       '<header class="d-head"><div><h2 id="d-title">' + esc(up(l.nombre) || (l.id ? "Sin nombre" : "Nuevo contacto")) + "</h2>" +
       (l.id ? '<p class="muted small">' + esc(oName(l.origen || "")) + " · alta " + fmtDate(l.creado) + "</p>" : "") + "</div>" +
       '<button type="button" class="btn icon" data-close aria-label="Cerrar">✕</button></header>' +
-      (quick ? '<div class="quick">' + quick + "</div>" : "") +
+      (quick ? '<div class="quick">' + quick + "</div>" : "") + '<div id="send-doc-slot"></div>' +
       (l.id && S.gcalOffer === l.id && l.seguimiento ? '<div class="gcal-offer">' + ICON.cal + "<span><b>Seguimiento el " + esc(fmtDate(l.seguimiento)) + "</b>" + (l.proxima_accion ? " · " + esc(l.proxima_accion) : "") +
         '<small>Saldrá solo en tu Google Calendar en unas horas. ¿Lo quieres ya?</small></span><a class="btn primary sm" target="_blank" rel="noopener" href="' +
         gcalLink(up(l.nombre || l.email) + " — " + (l.proxima_accion || "Seguimiento"), l.seguimiento, [l.proxima_accion, l.telefono, l.email, l.proyecto].filter(Boolean).join(" · ")) + '">Añadir a Google Calendar</a></div>' : "") +
@@ -1750,6 +1766,25 @@
           closeDrawer(true); render(); toast("Eliminado");
         }).catch(function (err) { toast(err.message, true); });
       }
+      if (a === "senddoc-go") {
+        var que = $("#sd-que").value, lid2 = S.open;
+        if (!que) { toast("Elige qué quieres enviar", true); return; }
+        act.disabled = true; act.textContent = "Enviando…";
+        api("send_doc", { lead: lid2, que: que, mensaje: ($("#sd-msg").value || "").trim() }).then(function (j) {
+          if (j.lead) S.leads = S.leads.map(function (x) { return x.id === j.lead.id ? j.lead : x; });
+          if (!S.dirty) openLead(lid2); else { var sl2 = $("#send-doc-slot"); if (sl2) sl2.innerHTML = ""; }
+          toast("Enviado por email");
+        }, function (err) { act.disabled = false; act.textContent = "Enviar"; toast(err.message, true); load(true); });
+        return;
+      }
+      if (a === "lead-senddoc") {
+        var slot = $("#send-doc-slot"), lid = S.open;
+        if (!slot) return;
+        if (slot.innerHTML) { slot.innerHTML = ""; return; }
+        var paint = function () { var ld = leadById(lid), sl = $("#send-doc-slot"); if (ld && sl && S.open === lid) { sl.innerHTML = sendDocPanel(ld); var se = $("#sd-que"); if (se) se.focus(); } };
+        if (S.docs) paint(); else { slot.innerHTML = '<p class="muted small">Cargando documentos…</p>'; loadDocs().then(paint, function () { S.docs = []; paint(); }); }
+        return;
+      }
       if (a === "lead-mail") {
         var l = leadById(S.open);
         S.mail.to = (l.nombre ? l.nombre + " " : "") + "<" + l.email + ">";
@@ -2009,7 +2044,7 @@
       var pos = t.selectionStart; renderPros(); var nq = $("#pros-q"); nq.focus(); try { nq.setSelectionRange(pos, pos); } catch (err) {}
       return;
     }
-    if (t.closest(".drawer") && t.type !== "file" && !t.closest("#pick-form")) S.dirty = true;
+    if (t.closest(".drawer") && t.type !== "file" && !t.closest("#pick-form") && !t.closest("#send-doc-form")) S.dirty = true;
     if (t.id === "q" || t.id === "q-docs") {
       S.q = t.value;
       if (t.id === "q") refreshResults();
@@ -2024,6 +2059,7 @@
 
   document.addEventListener("change", function (e) {
     var t = e.target;
+    if (t.id === "sd-que") { var m = $("#send-doc-form .sd-msg"); if (m) m.hidden = t.value.indexOf("doc:") !== 0; return; }
     if (t.id === "pros-f") { S.prosEstado = t.value; renderPros(); return; }
     if (t.id === "sc-year") { S.scYear = +t.value; $(".sales-chart").outerHTML = salesChartHtml(); return; }
     if (t.id === "pros-c") { S.prosCanal = t.value; renderPros(); return; }

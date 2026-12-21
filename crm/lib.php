@@ -757,3 +757,49 @@ function origen_nuevo($o) {
   if (in_array($o, ['Instagram', 'Facebook'], true)) return 'Meta';
   return 'Directo'; // LinkedIn, Otro, Evento, Llamada, WhatsApp, Manual…
 }
+
+/* ---------- Enviar a un contacto un documento de «Documentos» (adjunto) ---------- */
+const DOC_MAIL_MAX = 15 * 1024 * 1024; // por encima, muchos correos lo rechazan
+
+function doc_mime($ext) {
+  $m = ['pdf' => 'application/pdf', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'heic' => 'image/heic',
+    'doc' => 'application/msword', 'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'xls' => 'application/vnd.ms-excel', 'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'ppt' => 'application/vnd.ms-powerpoint', 'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    'txt' => 'text/plain', 'csv' => 'text/csv', 'zip' => 'application/zip', 'mp4' => 'video/mp4', 'mov' => 'video/quicktime'];
+  return $m[strtolower($ext)] ?? 'application/octet-stream';
+}
+
+// Envía por el buzón de Ajustes (SMTP) y, si no hay, por el correo del hosting. '' = enviado.
+function deliver_mail($to, $subject, $html, $text, array $att = []) {
+  $cfg = config();
+  if (!empty($cfg['smtp_user']) && !empty($cfg['smtp_pass'])) return smtp_send($cfg, $to, $subject, $html, $text, $att);
+  if (!function_exists('mail')) return 'El servidor no permite enviar correos';
+  $host = preg_replace('/^www\./', '', preg_replace('/[^a-z0-9.-]/i', '', preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? 'localhost')));
+  [$ctype, $body] = mime_body($html, $text, $att);
+  $from = "noreply@$host";
+  $headers = 'From: ' . smtp_header('Pascual Vidal') . " <$from>\r\nReply-To: " . (($cfg['notify'] ?? '') ?: $from) . "\r\nMIME-Version: 1.0\r\nContent-Type: $ctype";
+  return @mail($to, smtp_header($subject), $body, $headers, "-f$from") ? '' : 'El servidor no pudo enviar el correo';
+}
+
+function send_file_doc(array $doc, $to, $nombre, $mensaje = '') {
+  $path = docs_dir() . '/' . $doc['id'];
+  if (!is_file($path)) return 'No se encuentra el archivo';
+  if (filesize($path) > DOC_MAIL_MAX) return 'El archivo pesa más de 15 MB y no se puede adjuntar';
+  $first = $nombre ? strtok($nombre, ' ') : '';
+  $e = function ($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); };
+  $wa = 'https://wa.me/message/QI3A7Q5BXFTCA1';
+  $f = 'font-family:Helvetica,Arial,sans-serif;';
+  $titulo = preg_replace('/\.[a-z0-9]+$/i', '', $doc['nombre']);
+  $cuerpo = trim($mensaje) !== '' ? $mensaje : "Te adjunto «" . $titulo . "», como te comenté. Si tienes cualquier duda, me dices y lo vemos.";
+  $html = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f4f0;"><tr><td align="center" style="padding:12px;">' .
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:14px;"><tr><td style="padding:28px;' . $f . 'font-size:16px;line-height:1.6;color:#0b1424;">' .
+    '<p style="margin:0 0 14px;">' . ($first ? 'Hola ' . $e($first) . ',' : 'Hola,') . '</p>' .
+    '<p style="margin:0 0 14px;">' . nl2br($e($cuerpo)) . '</p>' .
+    '<p style="margin:0 0 18px;color:#5a6474;font-size:14px;">📎 Adjunto: <b>' . $e($doc['nombre']) . '</b></p>' .
+    '<p style="margin:0 0 14px;">Puedes responder a este correo o <a href="' . $wa . '" style="color:#c76a00;">escribirme por WhatsApp</a>.</p>' .
+    '<p style="margin:0;">Un abrazo,<br><b>Pascual Vidal</b><br><span style="color:#5a6474;font-size:13px;">Consultor inmobiliario en Dubái · RERA #97799</span></p>' .
+    '</td></tr></table></td></tr></table>';
+  $text = ($first ? "Hola $first," : 'Hola,') . "\n\n$cuerpo\n\nAdjunto: " . $doc['nombre'] . "\n\nPuedes responder a este correo o escribirme por WhatsApp: $wa\n\nUn abrazo,\nPascual Vidal\nConsultor inmobiliario en Dubái · RERA #97799";
+  return deliver_mail($to, $titulo, $html, $text, [[$path, $doc['nombre'], doc_mime($doc['ext'] ?? '')]]);
+}

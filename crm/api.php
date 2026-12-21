@@ -503,6 +503,43 @@ if ($action === 'mail_send' && $method === 'POST') {
   json_out(['ok' => true, 'lead' => $lead]);
 }
 
+/* ---------- Enviar a un contacto la guía, una presentación o un documento ---------- */
+if ($action === 'send_doc' && $method === 'POST') {
+  require_owner();
+  $b = body();
+  $id = (string) ($b['lead'] ?? '');
+  $que = (string) ($b['que'] ?? '');
+  $lead = null;
+  foreach (store_read('leads', []) as $l) if ($l['id'] === $id) $lead = $l;
+  if (!$lead) json_out(['error' => 'no existe'], 404);
+  $to = strtolower(trim((string) ($lead['email'] ?? '')));
+  if (!filter_var($to, FILTER_VALIDATE_EMAIL)) json_out(['error' => 'Este contacto no tiene un email válido'], 422);
+  if (!rate('mail', 300, 86400)) json_out(['error' => 'Límite diario de envíos alcanzado'], 429);
+  @set_time_limit(90);
+  $nombre = $lead['nombre'] ?? '';
+  if ($que === 'guia') { $err = send_guide($to, $nombre); $label = 'Guía «' . GUIDE_TITLE . '»'; }
+  elseif (strpos($que, 'proj:') === 0 && isset(PROJECT_DOCS[substr($que, 5)])) { $k = substr($que, 5); $err = send_project_doc($k, $to, $nombre); $label = 'Presentación de ' . PROJECT_DOCS[$k]['nombre']; }
+  elseif (strpos($que, 'doc:') === 0) {
+    $doc = null;
+    foreach (store_read('docs', []) as $x) if ($x['id'] === substr($que, 4)) $doc = $x;
+    if (!$doc) json_out(['error' => 'No se encuentra el documento'], 404);
+    $err = send_file_doc($doc, $to, $nombre, cut($b['mensaje'] ?? '', 3000));
+    $label = $doc['nombre'];
+  } else json_out(['error' => 'Elige qué quieres enviar'], 422);
+  $lead = with_lock('leads', function () use ($id, $err, $label, $to) {
+    $leads = store_read('leads', []);
+    foreach ($leads as $i => $l) if ($l['id'] === $id) {
+      activity($leads[$i], $err === '' ? '📎 Enviado por email a ' . $to . ': ' . $label : '⚠ No se pudo enviar por email (' . $label . '): ' . $err, $err === '' ? 'nota' : 'sistema');
+      $leads[$i]['actualizado'] = now_iso();
+      store_write('leads', $leads);
+      return $leads[$i];
+    }
+    return null;
+  });
+  if ($err !== '') json_out(['error' => $err, 'lead' => $lead], 502);
+  json_out(['ok' => true, 'lead' => $lead]);
+}
+
 /* ---------- Color elegido a mano para un evento de Google (todas sus repeticiones) ---------- */
 if ($action === 'ev_color' && $method === 'POST') {
   require_auth();
