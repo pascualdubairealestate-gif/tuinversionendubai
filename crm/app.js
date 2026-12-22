@@ -11,7 +11,7 @@
     cal: {}, calErr: "", month: null, day: null, calView: savedCalView(),
     tpls: null, docs: null, carpetas: [], carpeta: "", newFolder: false, docSort: "fecha", docDir: "desc", mail: { to: "", tpl: "", asunto: "", cuerpo: "", boletin: false, imagen: "", boton: false, lista: [], hechos: {}, forEmail: "" }
   };
-  var PAGES = { inicio: "Inicio", contactos: "Contactos", ventas: "Ventas", busquedas: "Búsquedas potenciales", correo: "Correo", calendario: "Calendario", documentos: "Documentos" };
+  var PAGES = { inicio: "Inicio", contactos: "Contactos", ventas: "Ventas", busquedas: "Búsquedas potenciales", referidores: "Referidores", correo: "Correo", calendario: "Calendario", documentos: "Documentos" };
   var STAGE_HINT = {
     lead: "Acaba de llegar",
     qualified: "Presupuesto y plazo claros",
@@ -208,7 +208,7 @@
   }
 
   function render() {
-    var fn = { inicio: renderHome, contactos: renderContacts, ventas: renderSales, busquedas: renderPros, correo: renderMail, calendario: renderCalendar, documentos: renderDocs }[S.page];
+    var fn = { inicio: renderHome, contactos: renderContacts, ventas: renderSales, busquedas: renderPros, referidores: renderRefs, correo: renderMail, calendario: renderCalendar, documentos: renderDocs }[S.page];
     $("#main").className = "page page-" + S.page;
     fn();
   }
@@ -1442,6 +1442,157 @@
     }).catch(function (e) { toast(e.message, true); });
   }
 
+  /* ---------- Referidores (agencias que nos refieren clientes) ---------- */
+  var REF_STAGES = { frio: "En frío", contactado: "Contactado", interesado: "Interesado", llamada: "Llamada realizada", firmado: "Colaboración firmada", refiriendo: "Refiriendo clientes", descartado: "Descartado" };
+  var REF_HINT = {
+    frio: "Encontrada, aún sin escribir",
+    contactado: "Primer mensaje enviado",
+    interesado: "Ha respondido con interés",
+    llamada: "Ya hemos hablado",
+    firmado: "Acuerdo de colaboración firmado",
+    refiriendo: "Ya nos ha pasado clientes",
+    descartado: "No sigue adelante"
+  };
+  var REF_COLOR = { frio: "#8a97ab", contactado: "#2f7de1", interesado: "#13a1a1", llamada: "#8a5cd1", firmado: "#f7931e", refiriendo: "#1f9d63", descartado: "#9aa1ab" };
+  function refMsg(r) {
+    var n = r.contacto ? r.contacto.split(" ")[0] : "";
+    return "Hola" + (n ? " " + n : "") + ", ¿qué tal? Soy Pascual Vidal, asesor inmobiliario español en Dubái (licencia RERA). Trabajo con inversores hispanohablantes y busco agencias como " + (r.agencia || "la vuestra") +
+      " para colaborar.\n\nLa idea es sencilla: si alguno de vuestros clientes quiere invertir en Dubái, nos lo presentáis, nosotros nos encargamos de todo el proceso y vosotros cobráis una comisión por cada operación cerrada, sin perder la relación con vuestro cliente.\n\n¿Te encaja que lo hablemos en una llamada de 15 minutos esta semana?";
+  }
+  function refPrompt(city) {
+    city = city || "[CIUDAD]";
+    return [
+      "Estoy en Google Maps. Busca hasta 15 agencias inmobiliarias en " + city + " que atiendan en español (agencias hispanohablantes o con agentes que hablen español).",
+      "",
+      "Para cada agencia:",
+      "1. Abre su ficha de Google Maps y su página web.",
+      "2. Apunta el nombre de la agencia, la ciudad y el país.",
+      "3. Apunta su teléfono. Da prioridad al número de WhatsApp: si en la ficha o en la web hay un botón o enlace de WhatsApp (wa.me), usa ese número. Escríbelo con el prefijo del país (por ejemplo +1 305…). Indica whatsapp: true solo si has visto que ese número tiene WhatsApp.",
+      "4. Busca su email en la web (contacto, pie de página, «sobre nosotros»). Si no aparece, déjalo vacío: no lo inventes ni lo deduzcas.",
+      "5. Si aparece el nombre del responsable o de un agente que hable español, apúntalo como contacto.",
+      "6. En notas, una frase sobre la agencia (en qué zonas o tipo de propiedad trabaja, si atiende a inversores internacionales…).",
+      "",
+      "No contactes a nadie: solo investiga. Descarta agencias que no atiendan en español.",
+      "",
+      "Al terminar, dame el resultado solo como JSON (una lista) con estas claves: agencia, contacto, telefono, whatsapp (true o false), email, ciudad, pais, web, maps (enlace de Google Maps), notas.",
+      "",
+      "Después abre mi CRM en " + location.origin + "/crm/#referidores, pulsa «Importar de Claude», pega el JSON y pulsa «Importar»."
+    ].join("\n");
+  }
+  function loadRefs() { return api("refs").then(function (j) { S.refs = j.referidores || []; return S.refs; }); }
+  function refById(id) { return (S.refs || []).filter(function (r) { return r.id === id; })[0]; }
+  function refWa(r, withMsg) { var w = waLink(r.telefono); return w ? w + (withMsg ? "?text=" + encodeURIComponent(refMsg(r)) : "") : ""; }
+  function refMail(r) {
+    return "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(r.email || "") + "&su=" + encodeURIComponent("Colaboración con " + (r.agencia || "vuestra agencia") + " · inversores en Dubái") + "&body=" + encodeURIComponent(refMsg(r));
+  }
+  function refFiltered() {
+    var q = (S.refQ || "").toLowerCase().trim(), pais = S.refPais || "";
+    return (S.refs || []).filter(function (r) {
+      if (pais && (r.pais || "") !== pais) return false;
+      return !q || [r.agencia, r.contacto, r.ciudad, r.pais, r.email, r.telefono, r.notas].join(" ").toLowerCase().indexOf(q) > -1;
+    });
+  }
+  function refCard(r) {
+    var where = [r.ciudad, r.pais].filter(Boolean).join(", ");
+    var tags = [];
+    if (r.whatsapp) tags.push('<span class="pill wa-ok">WhatsApp</span>');
+    else if (r.telefono) tags.push('<span class="pill">Teléfono</span>');
+    if (r.email) tags.push('<span class="pill">Email</span>');
+    if (!r.telefono && !r.email) tags.push('<span class="pill age warn">Sin contacto</span>');
+    var foot = r.seguimiento ? '<span class="due' + (r.seguimiento <= today() ? " late" : "") + '">' + ICON.cal + " " + fmtDate(r.seguimiento) + (r.proxima ? " · " + esc(r.proxima) : "") + "</span>" : (r.proxima ? '<span class="due">' + esc(r.proxima) + "</span>" : "");
+    return '<article class="card ref" draggable="true" data-ref="' + esc(r.id) + '" tabindex="0">' +
+      '<div class="card-top"><span class="avatar">' + esc(initials({ nombre: r.agencia })) + '</span><div class="who"><b>' + esc(r.agencia) + "</b><small>" + esc(r.contacto || where || r.email || "") + "</small></div></div>" +
+      (r.contacto && where ? '<p class="meta">' + esc(where) + "</p>" : "") +
+      '<div class="tags">' + tags.join("") + "</div>" + foot + "</article>";
+  }
+  function renderRefs() {
+    if (!S.refs) {
+      $("#main").innerHTML = '<p class="muted">Cargando referidores…</p>';
+      loadRefs().then(function () { if (S.page === "referidores") renderRefs(); }).catch(function (e) { toast(e.message, true); });
+      return;
+    }
+    var paises = [];
+    S.refs.forEach(function (r) { if (r.pais && paises.indexOf(r.pais) < 0) paises.push(r.pais); });
+    paises.sort(function (a, b) { return a.localeCompare(b, "es"); });
+    var list = refFiltered(), keys = Object.keys(REF_STAGES);
+    var fk = function (k) { return "r-" + k; };
+    var tpl = function (w) { return keys.map(function (k) { return S.plegadas[fk(k)] ? "52px" : w; }).join(" "); };
+    $("#main").innerHTML =
+      '<section class="pros-intro panel"><div><h3>Agencias que nos refieren clientes</h3>' +
+      '<p class="muted small">1. Escribe la ciudad y copia las instrucciones. 2. En Google Maps, abre Claude en Chrome y pégaselas. 3. Claude busca agencias hispanohablantes con su WhatsApp y email y las importa aquí, en «En frío».</p></div>' +
+      '<div class="pros-btns"><input id="ref-city" class="ref-city" placeholder="Ciudad (p. ej. Miami)" value="' + esc(S.refCity || "") + '" />' +
+      '<button type="button" class="btn primary" data-act="ref-prompt">Copiar instrucciones para Claude</button>' +
+      '<button type="button" class="btn ghost" data-act="ref-import">Importar de Claude</button>' +
+      '<button type="button" class="btn ghost" data-act="ref-new">+ Nuevo referidor</button></div></section>' +
+      (S.refImport ? '<form id="ref-import-form" class="panel pros-import"><label class="f"><span>Pega aquí lo que te ha dado Claude</span>' +
+        '<textarea name="json" rows="8" placeholder=\'[{"agencia": "…", "telefono": "+1 305…", "whatsapp": true, "email": "…", "ciudad": "Miami", "pais": "Estados Unidos"}]\'></textarea></label>' +
+        '<div class="d-actions"><button class="btn primary" type="submit">Importar</button><button class="btn ghost" type="button" data-act="ref-import">Cancelar</button></div></form>' : "") +
+      '<nav class="toolbar"><input class="search" id="ref-q" type="search" placeholder="Buscar agencia, ciudad, contacto…" value="' + esc(S.refQ || "") + '" />' +
+      '<label class="sort-by"><span>País:</span><select id="ref-pais"><option value="">Todos (' + S.refs.length + ")</option>" + paises.map(function (p) {
+        return '<option value="' + esc(p) + '"' + (p === S.refPais ? " selected" : "") + ">" + esc(p) + " (" + S.refs.filter(function (r) { return r.pais === p; }).length + ")</option>";
+      }).join("") + "</select></label></nav>" +
+      (S.refs.length ? '<div class="board refs" style="--cols:' + tpl("minmax(185px, 1fr)") + ";--cols-m:" + tpl("84%") + '">' + keys.map(function (k) {
+        var items = list.filter(function (r) { return (r.etapa || "frio") === k; });
+        var shut = S.plegadas[fk(k)];
+        var fold = '<button type="button" class="fold" data-act="fold" data-stage="' + fk(k) + '" aria-expanded="' + !shut + '" aria-label="' + (shut ? "Desplegar " : "Ocultar ") + esc(REF_STAGES[k]) + '">' +
+          '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>';
+        var dot = '<i class="dot" style="--sc:' + REF_COLOR[k] + '"></i>';
+        if (shut) return '<section class="col folded" data-rstage="' + k + '">' + fold + '<span class="count">' + items.length + "</span><h2>" + dot + esc(REF_STAGES[k]) + "</h2></section>";
+        return '<section class="col" data-rstage="' + k + '"><header><div><h2>' + fold + dot + esc(REF_STAGES[k]) + "</h2><small>" + REF_HINT[k] + "</small></div>" +
+          '<span class="count">' + items.length + "</span></header>" +
+          '<div class="cards">' + (items.map(refCard).join("") || '<p class="empty">Arrastra aquí</p>') + "</div></section>";
+      }).join("") + "</div>" : '<p class="empty big">Aún no hay referidores. Escribe una ciudad, copia las instrucciones y pídele a Claude que busque agencias en Google Maps.</p>');
+  }
+  function saveRef(id, r) { return api("ref_save", { id: id, r: r }).then(function (j) { var x = j.referidor; var found = false; S.refs = S.refs.map(function (y) { if (y.id === x.id) { found = true; return x; } return y; }); if (!found) S.refs.push(x); return x; }); }
+  function dropRef(id, stage) {
+    var r = refById(id);
+    if (!r || !stage || (r.etapa || "frio") === stage) return;
+    var prev = r.etapa; r.etapa = stage; renderRefs();
+    saveRef(id, { etapa: stage }).then(function () { renderRefs(); toast("Movida a " + REF_STAGES[stage]); }, function (err) { r.etapa = prev; renderRefs(); toast(err.message, true); });
+  }
+  function openRef(id) {
+    var r = id ? refById(id) : null;
+    if (id && !r) return;
+    r = r || { etapa: "frio", actividad: [] };
+    S.open = "_r" + (r.id || "new");
+    S.dirty = false;
+    var wa = r.id ? refWa(r, true) : "";
+    var quick = [
+      wa ? '<a class="btn wa sm" href="' + esc(wa) + '" target="_blank" rel="noopener" data-act="ref-wa">WhatsApp con mensaje</a>' : "",
+      r.telefono ? '<a class="btn ghost sm" href="tel:' + esc(r.telefono.replace(/[^\d+]/g, "")) + '">Llamar</a>' : "",
+      r.email ? '<a class="btn ghost sm" href="' + esc(refMail(r)) + '" target="_blank" rel="noopener" data-act="ref-mail">Email</a>' : "",
+      r.maps ? '<a class="btn ghost sm" href="' + esc(r.maps) + '" target="_blank" rel="noopener">Google Maps</a>' : "",
+      r.web ? '<a class="btn ghost sm" href="' + esc(r.web) + '" target="_blank" rel="noopener">Web</a>' : ""
+    ].join("");
+    var stages = Object.keys(REF_STAGES).map(function (k) {
+      return '<button type="button" class="seg' + (k === (r.etapa || "frio") ? " is-on" : "") + '" style="--sc:' + REF_COLOR[k] + '" data-rst="' + k + '">' + esc(REF_STAGES[k]) + "</button>";
+    }).join("");
+    var acts = (r.actividad || []).slice().reverse().map(function (a) {
+      return '<li class="a-' + esc(a.tipo) + '"><time>' + fmtDate(a.fecha, true) + "</time><p>" + esc(a.texto).replace(/\n/g, "<br>") + "</p></li>";
+    }).join("");
+    $(".drawer-panel").innerHTML =
+      '<form id="ref-form" autocomplete="off"><input type="hidden" name="rid" value="' + esc(r.id || "") + '" />' +
+      '<header class="d-head"><div><h2 id="d-title">' + (r.id ? esc(r.agencia) : "Nuevo referidor") + "</h2>" +
+      (r.id ? '<p class="muted small">' + esc([r.ciudad, r.pais].filter(Boolean).join(", ")) + " · añadida " + fmtDate(r.creado) + "</p>" : "") + "</div>" +
+      '<button type="button" class="btn icon" data-close aria-label="Cerrar">✕</button></header>' +
+      (quick ? '<div class="quick">' + quick + "</div>" : "") +
+      (r.id ? '<div class="segs">' + stages + "</div>" : "") +
+      '<div class="grid">' + field("agencia", "Agencia", r.agencia) + field("contacto", "Persona de contacto", r.contacto) +
+      field("telefono", "Teléfono / WhatsApp (con prefijo)", r.telefono, "tel") + field("email", "Email", r.email, "email") +
+      field("ciudad", "Ciudad", r.ciudad) + field("pais", "País", r.pais) +
+      field("web", "Web", r.web) + field("maps", "Enlace de Google Maps", r.maps) +
+      field("proxima", "Próxima acción", r.proxima) + field("seguimiento", "Fecha de seguimiento", r.seguimiento, "date") + "</div>" +
+      '<label class="chk"><input type="checkbox" name="whatsapp"' + (r.whatsapp ? " checked" : "") + " /> Ese teléfono tiene WhatsApp</label>" +
+      '<label class="f full"><span>Notas</span><textarea name="notas" rows="3" placeholder="Zonas en las que trabaja, tipo de clientes, comisión acordada…">' + esc(r.notas || "") + "</textarea></label>" +
+      (r.id ? '<label class="f full"><span>Añadir nota al historial</span><textarea name="nota" rows="2" placeholder="Llamada, lo que te ha dicho, siguiente paso…"></textarea></label>' : "") +
+      '<div class="d-actions"><button class="btn primary" type="submit">' + (r.id ? "Guardar" : "Añadir") + "</button>" +
+      (r.id ? '<button class="btn danger" type="button" data-act="ref-del">Eliminar</button>' : "") + "</div>" +
+      (acts ? '<h3>Historial</h3><ul class="timeline">' + acts + "</ul>" : "") +
+      "</form>";
+    showDrawer();
+    if (!r.id) setTimeout(function () { var a = $("#ref-form [name=agencia]"); if (a) a.focus(); }, 60);
+  }
+
   /* ---------- Modo claro / oscuro ---------- */
   function setTheme(t, silent) {
     document.documentElement.setAttribute("data-theme", t);
@@ -1456,7 +1607,7 @@
   // Acciones que cambian datos: en modo invitado se ocultan y no hacen nada.
   var GUEST_BLOCK = ["new", "settings", "delete", "customer", "opportunity", "qualified", "doc-del", "ev-color", "ev-open", "folder-new", "folder-del",
     "mail-send", "batch-send", "smtp-test", "tpl-del", "tpl-edit", "tpl-new", "sale-del", "sale-new", "pros-del", "pros-edit", "pros-import", "pros-lead",
-    "pros-new", "pros-wa", "pros-mail", "color-add", "color-del", "feed-reset"];
+    "pros-new", "pros-wa", "pros-mail", "color-add", "color-del", "feed-reset", "ref-new", "ref-import", "ref-del"];
   // Campos que sí se pueden usar: buscar, filtrar y ordenar.
   var GUEST_OK = ".toolbar input, .toolbar select, .search, .sort-by select, #pick-form *, .pick-filters *, [data-guest-ok]";
   function guestLock(root) {
@@ -1700,6 +1851,20 @@
       if (a === "sc-metric") { S.scMetric = act.getAttribute("data-m"); var scEl = $(".sales-chart"); scEl.outerHTML = salesChartHtml(); return; }
       if (a === "theme") { setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"); return; }
       if (a === "new") openLead(null);
+      if (a === "ref-prompt") { var city = ($("#ref-city") || {}).value || ""; S.refCity = city.trim(); copyText(refPrompt(S.refCity), "Instrucciones copiadas. Pégaselas a Claude en Chrome con Google Maps abierto."); return; }
+      if (a === "ref-import") { S.refImport = !S.refImport; renderRefs(); if (S.refImport) $("#ref-import-form textarea").focus(); return; }
+      if (a === "ref-new") { openRef(null); return; }
+      if (a === "ref-del") {
+        var rid = $("#ref-form [name=rid]").value, rr = refById(rid);
+        if (rr && confirm("¿Eliminar «" + rr.agencia + "» de Referidores?")) api("ref_delete", { id: rid }).then(function (j) { S.refs = j.referidores; closeDrawer(true); renderRefs(); toast("Eliminada"); }, function (err) { toast(err.message, true); });
+        return;
+      }
+      if (a === "ref-wa" || a === "ref-mail") {
+        // Al escribirles por primera vez, pasa sola a «Contactado» (el enlace se abre igual)
+        var rid2 = $("#ref-form [name=rid]").value, r2 = refById(rid2);
+        if (r2 && (r2.etapa || "frio") === "frio") saveRef(rid2, { etapa: "contactado", nota: "Primer mensaje enviado por " + (a === "ref-wa" ? "WhatsApp" : "email") }).then(function () { if (S.page === "referidores") renderRefs(); if (S.open === "_r" + rid2 && !S.dirty) openRef(rid2); }, function () {});
+        return;
+      }
       if (a === "guest-off" && confirm("¿Quitar el acceso de invitado? Quien esté dentro como invitado saldrá del CRM.")) {
         api("settings", { guest_off: 1 }).then(function (j) { S.csrf = j.csrf || S.csrf; S.guestOn = false; openSettings(); toast("Acceso de invitado quitado"); }, function (err) { toast(err.message, true); });
         return;
@@ -1751,7 +1916,7 @@
         var st = act.getAttribute("data-stage");
         if (S.plegadas[st]) delete S.plegadas[st]; else S.plegadas[st] = 1;
         try { localStorage.setItem("crm-plegadas", JSON.stringify(S.plegadas)); } catch (err) {}
-        if (S.page === "ventas") renderSaleBoard(); else renderBoard();
+        if (S.page === "ventas") renderSaleBoard(); else if (S.page === "referidores") renderRefs(); else renderBoard();
       }
       if (a === "dir") {
         S.dir = S.dir === "desc" ? "asc" : "desc";
@@ -1951,7 +2116,7 @@
       renderMail();
       return;
     }
-    var seg = t.closest(".seg");
+    var seg = t.closest(".seg[data-stage]");
     if (seg) {
       $$(".seg").forEach(function (b) { b.classList.toggle("is-on", b === seg); });
       $("#lead-form [name=etapa]").value = seg.getAttribute("data-stage");
@@ -1967,6 +2132,14 @@
     }
     var sale = t.closest("[data-sale]");
     if (sale) { openSale(sale.getAttribute("data-sale")); return; }
+    var refc = t.closest("[data-ref]");
+    if (refc) { openRef(refc.getAttribute("data-ref")); return; }
+    var rst = t.closest("[data-rst]");
+    if (rst && S.open && S.open.indexOf("_r") === 0) {
+      var rid3 = S.open.slice(2), k = rst.getAttribute("data-rst");
+      saveRef(rid3, { etapa: k }).then(function () { if (!S.dirty) openRef(rid3); else $$("[data-rst]").forEach(function (b) { b.classList.toggle("is-on", b === rst); }); if (S.page === "referidores") renderRefs(); toast("Etapa: " + REF_STAGES[k]); }, function (err) { toast(err.message, true); });
+      return;
+    }
     var row = t.closest(".card, tr[data-id], li[data-id]");
     if (row && !t.closest("a")) openLead(row.getAttribute("data-id"));
   });
@@ -1974,7 +2147,8 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && S.open !== null) closeDrawer();
     if (e.key === "Enter" && e.target.id === "m-to" && e.target.value.trim()) { e.preventDefault(); var b2 = $("[data-act=to-add]"); if (b2) b2.click(); }
-    if (e.key === "Enter" && e.target.matches && e.target.matches("[data-sale]")) openSale(e.target.getAttribute("data-sale"));
+    if (e.key === "Enter" && e.target.matches && e.target.matches("[data-ref]")) openRef(e.target.getAttribute("data-ref"));
+    else if (e.key === "Enter" && e.target.matches && e.target.matches("[data-sale]")) openSale(e.target.getAttribute("data-sale"));
     else if (e.key === "Enter" && e.target.matches && e.target.matches(".card, tr[data-id], li[data-id]")) openLead(e.target.getAttribute("data-id"));
   });
 
@@ -2024,6 +2198,25 @@
       saveFolders(S.carpetas.concat([name])).then(function () { S.newFolder = false; S.carpeta = name; renderDocs(); toast("Carpeta creada"); });
     }
     if (f.classList.contains("set-form")) { e.preventDefault(); submitSettings(f); }
+    if (fid === "ref-form") {
+      e.preventDefault();
+      var rd = {};
+      $$("input[name], textarea[name]", f).forEach(function (x) { if (x.name === "rid") return; rd[x.name] = x.type === "checkbox" ? x.checked : x.value.trim(); });
+      if (!rd.agencia) { toast("Pon el nombre de la agencia", true); return; }
+      var ridf = f.elements.rid.value;
+      saveRef(ridf, rd).then(function (x) { S.dirty = false; if (ridf) openRef(x.id); else closeDrawer(true); renderRefs(); toast(ridf ? "Guardado" : "Referidor añadido"); }, function (err) { toast(err.message, true); });
+      return;
+    }
+    if (fid === "ref-import-form") {
+      e.preventDefault();
+      var items = parseProsJson(f.elements.json.value);
+      if (!items || !items.length) { toast("No entiendo el texto pegado. Pide a Claude que te lo dé en formato JSON.", true); return; }
+      api("ref_import", { items: items }).then(function (j) {
+        S.refs = j.referidores; S.refImport = false; renderRefs();
+        toast(j.nuevos + (j.nuevos === 1 ? " agencia nueva" : " agencias nuevas") + (j.actualizados ? " · " + j.actualizados + " actualizadas" : ""));
+      }, function (err) { toast(err.message, true); });
+      return;
+    }
     if (fid === "user-add-form" || fid === "user-upd-form") {
       e.preventDefault();
       var oc = $$("input[name=ver]:checked", f).map(function (x) { return x.value; });
@@ -2047,6 +2240,12 @@
 
   document.addEventListener("input", function (e) {
     var t = e.target;
+    if (t.id === "ref-q") {
+      S.refQ = t.value;
+      var p2 = t.selectionStart; renderRefs(); var nr = $("#ref-q"); nr.focus(); try { nr.setSelectionRange(p2, p2); } catch (err) {}
+      return;
+    }
+    if (t.id === "ref-city") { S.refCity = t.value; return; }
     if (t.id === "pros-q") {
       S.prosQ = t.value;
       var pos = t.selectionStart; renderPros(); var nq = $("#pros-q"); nq.focus(); try { nq.setSelectionRange(pos, pos); } catch (err) {}
@@ -2069,6 +2268,7 @@
     var t = e.target;
     if (t.id === "sd-que") { var m = $("#send-doc-form .sd-msg"); if (m) m.hidden = t.value.indexOf("doc:") !== 0; return; }
     if (t.id === "pros-f") { S.prosEstado = t.value; renderPros(); return; }
+    if (t.id === "ref-pais") { S.refPais = t.value; renderRefs(); return; }
     if (t.id === "sc-year") { S.scYear = +t.value; $(".sales-chart").outerHTML = salesChartHtml(); return; }
     if (t.id === "pros-c") { S.prosCanal = t.value; renderPros(); return; }
     if (t.id === "pros-r") { S.prosRed = t.value; renderPros(); return; }
@@ -2144,7 +2344,7 @@
     }
     var c = e.target.closest && e.target.closest(".card");
     if (!c) return;
-    dragId = c.getAttribute("data-sale") ? "v:" + c.getAttribute("data-sale") : c.getAttribute("data-id");
+    dragId = c.getAttribute("data-ref") ? "r:" + c.getAttribute("data-ref") : c.getAttribute("data-sale") ? "v:" + c.getAttribute("data-sale") : c.getAttribute("data-id");
     c.classList.add("dragging");
     e.dataTransfer.effectAllowed = "move";
     try { e.dataTransfer.setData("text/plain", dragId); } catch (err) {}
@@ -2179,6 +2379,7 @@
     if (!col) return;
     e.preventDefault();
     if (dragId.indexOf("v:") === 0) { dropSale(dragId.slice(2), col.getAttribute("data-hito")); return; }
+    if (dragId.indexOf("r:") === 0) { dropRef(dragId.slice(2), col.getAttribute("data-rstage")); return; }
     var stage = col.getAttribute("data-stage");
     var l = leadById(dragId);
     if (!l || l.etapa === stage) return;

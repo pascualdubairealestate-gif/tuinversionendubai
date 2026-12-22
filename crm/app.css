@@ -620,3 +620,8 @@ tbody tr:last-child td { border-bottom: 0; }
 @media (pointer: coarse) {
   input, select, textarea { font-size: 16px !important; }
 }
+
+/* Referidores */
+.ref-city { width: auto; min-width: 190px; flex: 1 1 190px; }
+.pill.wa-ok { background: rgba(37, 211, 102, .14); color: #138a44; }
+:root[data-theme="dark"] .pill.wa-ok { background: rgba(37, 211, 102, .2); color: #5fe08f; }
