@@ -110,12 +110,19 @@
   function up(t) { return String(t || "").toLocaleUpperCase("es"); }
   function leadName(id) { var l = leadById(id); return l ? (up(l.nombre) || l.email || "Sin nombre") : ""; }
   function eventDay(e) { return e.todoElDia ? e.inicio : ymd(new Date(e.inicio)); }
-  function gcalLink(title, day, details) {
-    var d = (day || today()).replace(/-/g, "");
-    var next = ymd(addDays(parseDay(day || today()), 1)).replace(/-/g, "");
+  var FOLLOW_MIN = 10; // duración de las próximas acciones con hora (llamadas, mensajes)
+  function followStart(day, hora) { var t = parseDay(day); var p = String(hora).split(":"); t.setHours(+p[0] || 0, +p[1] || 0, 0, 0); return t; }
+  function gcalLink(title, day, details, hora) {
+    var d = (day || today()).replace(/-/g, ""), dates;
+    if (hora && /^\d{2}:\d{2}$/.test(hora)) {
+      var st = followStart(day || today(), hora), en = new Date(st.getTime() + FOLLOW_MIN * 60000);
+      var f = function (x) { return ymd(x).replace(/-/g, "") + "T" + String(x.getHours()).padStart(2, "0") + String(x.getMinutes()).padStart(2, "0") + "00"; };
+      dates = f(st) + "/" + f(en);
+    } else dates = d + "/" + ymd(addDays(parseDay(day || today()), 1)).replace(/-/g, "");
     return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(title || "") +
-      "&dates=" + d + "/" + next + (details ? "&details=" + encodeURIComponent(details) : "");
+      "&dates=" + dates + (details ? "&details=" + encodeURIComponent(details) : "");
   }
+  function followWhen(l) { return fmtDate(l.seguimiento) + (l.hora ? " · " + l.hora : ""); }
   var ICON = {
     cal: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
     user: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
@@ -254,7 +261,7 @@
       '<div id="home-tasks"><p class="muted">Cargando tu Google Calendar…</p></div>' +
       (due.length ? '<h4 class="sub">Seguimientos de contactos</h4><ul class="task-list">' + due.map(function (l) {
         return '<li class="task crm' + (l.seguimiento < from ? " late" : "") + '" data-id="' + esc(l.id) + '" tabindex="0"><span class="t-when">' +
-          (l.seguimiento < from ? "Atrasado · " + fmtDate(l.seguimiento) : "Hoy") + '</span><span class="t-what">' + ICON.user + " " +
+          (l.seguimiento < from ? "Atrasado · " + followWhen(l) : "Hoy" + (l.hora ? " · " + l.hora : "")) + '</span><span class="t-what">' + ICON.user + " " +
           esc(up(l.nombre) || l.email) + (l.proxima_accion ? " — " + esc(l.proxima_accion) : "") + "</span></li>";
       }).join("") + "</ul>" : "") +
       "</section>" +
@@ -354,7 +361,7 @@
   function sortKey(l) {
     if (S.orden === "nombre") return (l.nombre || l.email || "").toLowerCase();
     if (S.orden === "alta") return l.creado || "";
-    if (S.orden === "seguimiento") return l.seguimiento || "";
+    if (S.orden === "seguimiento") return l.seguimiento ? l.seguimiento + " " + (l.hora || "") : "";
     return lastNote(l);
   }
   function savedSort() {
@@ -386,7 +393,7 @@
       list.map(function (l) {
         return '<tr data-id="' + esc(l.id) + '" tabindex="0"><td class="c-name"><span class="avatar">' + esc(initials(l)) + "</span><span><b>" + esc(up(l.nombre) || "Sin nombre") + (l.nuevo ? ' <span class="pill new">Nuevo</span>' : "") + "</b><small>" + esc(l.email) + "</small></span></td>" +
           '<td><span class="stage s-' + esc(l.etapa) + '">' + esc(S.stages[l.etapa] || l.etapa) + '</span></td><td data-l="Última actividad"><span class="pill age ' + noteAge(l).cls + '">' + noteAge(l).txt.replace("Nota ", "") + '</span></td><td data-l="Teléfono">' + esc(l.telefono) + '</td><td data-l="Proyecto">' + esc(l.proyecto) + "</td>" +
-          '<td data-l="Seguimiento" class="' + (overdue(l) ? "late" : "") + '">' + fmtDate(l.seguimiento) + '</td><td data-l="Alta">' + fmtDate(l.creado) + "</td></tr>";
+          '<td data-l="Seguimiento" class="' + (overdue(l) ? "late" : "") + '">' + (l.seguimiento ? followWhen(l) : "—") + '</td><td data-l="Alta">' + fmtDate(l.creado) + "</td></tr>";
       }).join("") + "</tbody></table></div>";
   }
 
@@ -400,7 +407,7 @@
     if (l.proyecto) meta.push(esc(l.proyecto));
     if (l.presupuesto) meta.push(esc(l.presupuesto));
     var foot = "";
-    if (l.seguimiento) foot = '<span class="due' + (overdue(l) ? " late" : "") + '">' + ICON.cal + " " + fmtDate(l.seguimiento) + (l.proxima_accion ? " · " + esc(l.proxima_accion) : "") + "</span>";
+    if (l.seguimiento) foot = '<span class="due' + (overdue(l) ? " late" : "") + '">' + ICON.cal + " " + followWhen(l) + (l.proxima_accion ? " · " + esc(l.proxima_accion) : "") + "</span>";
     else if (l.proxima_accion) foot = '<span class="due">' + esc(l.proxima_accion) + "</span>";
     return '<article class="card" draggable="true" data-id="' + esc(l.id) + '" tabindex="0">' +
       '<div class="card-top"><span class="avatar">' + esc(initials(l)) + '</span><div class="who"><b>' + esc(up(l.nombre) || "Sin nombre") + "</b><small>" + esc(l.email || l.telefono || "") + "</small></div></div>" +
@@ -975,10 +982,14 @@
         var k = ymd(d);
         var allDay = (by[k] || []).filter(function (e) { return e.todoElDia; });
         $('[data-ad="' + k + '"]').innerHTML = allDay.map(function (e) { return '<i class="ev g"' + evStyle(e) + ">" + esc(e.titulo) + "</i>"; })
-          .concat((follow[k] || []).map(function (l) { return '<i class="ev c">' + esc(up(l.nombre) || l.email) + "</i>"; })).join("");
+          .concat((follow[k] || []).filter(function (l) { return !l.hora; }).map(function (l) { return '<i class="ev c">' + esc(up(l.nombre) || l.email) + "</i>"; })).join("");
         // Eventos con hora: posición por minutos y carriles cuando se solapan.
         var dayStart = parseDay(k); dayStart.setHours(0, 0, 0, 0);
-        var items = (by[k] || []).filter(function (e) { return !e.todoElDia; }).map(function (e) {
+        var timedFollow = (follow[k] || []).filter(function (l) { return l.hora; }).map(function (l) {
+          var st = followStart(k, l.hora);
+          return { titulo: (up(l.nombre) || l.email) + (l.proxima_accion ? " — " + l.proxima_accion : ""), inicio: st.toISOString(), fin: new Date(st.getTime() + FOLLOW_MIN * 60000).toISOString(), todoElDia: false, crm: l.id };
+        });
+        var items = (by[k] || []).filter(function (e) { return !e.todoElDia; }).concat(timedFollow).map(function (e) {
           var s = (new Date(e.inicio) - dayStart) / 60000, en = (new Date(e.fin) - dayStart) / 60000;
           s = Math.max(s, WK_FROM * 60); en = Math.min(Math.max(en, s + 15), WK_TO * 60);
           return { e: e, s: s, en: en };
@@ -995,7 +1006,8 @@
         col.innerHTML = items.map(function (x) {
           var top = (x.s - WK_FROM * 60) / 60 * WK_H, hgt = Math.max(20, (x.en - x.s) / 60 * WK_H - 2);
           var c = evColor(x.e);
-          return '<div class="wk-ev' + (c ? " own" : "") + '" style="top:' + top + "px;height:" + hgt + "px;left:calc(" + (x.lane * 100 / x.n) + "% + 2px);width:calc(" + (100 / x.n) + "% - 4px)" +
+          if (x.e.crm) c = null;
+          return '<div class="wk-ev' + (c ? " own" : "") + (x.e.crm ? " crm" : "") + '"' + (x.e.crm ? ' data-id="' + esc(x.e.crm) + '" tabindex="0"' : "") + ' style="top:' + top + "px;height:" + hgt + "px;left:calc(" + (x.lane * 100 / x.n) + "% + 2px);width:calc(" + (100 / x.n) + "% - 4px)" +
             (c ? ";--evc:" + c[0] + ";--evt:" + c[1] : "") + '"' +
             ' title="' + esc(fmtTime(x.e.inicio) + "–" + fmtTime(x.e.fin) + " " + x.e.titulo) + '"><b>' + esc(x.e.titulo) + "</b><small>" + fmtTime(x.e.inicio) + "–" + fmtTime(x.e.fin) + "</small></div>";
         }).join("");
@@ -1040,7 +1052,7 @@
       $$("[data-evs]").forEach(function (box) {
         var k = box.getAttribute("data-evs");
         var items = (by[k] || []).map(function (e) { return '<i class="ev g"' + evStyle(e) + ">" + (e.todoElDia ? "" : fmtTime(e.inicio) + " ") + esc(e.titulo) + "</i>"; })
-          .concat((follow[k] || []).map(function (l) { return '<i class="ev c">' + esc(up(l.nombre) || l.email) + "</i>"; }));
+          .concat((follow[k] || []).slice().sort(function (a, b) { return (a.hora || "").localeCompare(b.hora || ""); }).map(function (l) { return '<i class="ev c">' + (l.hora ? "<b>" + l.hora + "</b> " : "") + esc(up(l.nombre) || l.email) + "</i>"; }));
         box.innerHTML = items.slice(0, 3).join("") + (items.length > 3 ? '<i class="ev more">+' + (items.length - 3) + "</i>" : "");
       });
       renderAgenda(sel, by[sel] || [], follow[sel] || []);
@@ -1054,7 +1066,7 @@
     if (!box) return;
     box.innerHTML = '<header class="panel-h"><h3>' + esc(dayLabel(day)) + '</h3><a class="btn ghost sm" href="' + gcalLink("", day) + '" target="_blank" rel="noopener">+ Añadir</a></header>' +
       (evs.length || follow.length ? '<ul class="task-list">' + evs.map(function (e) { return eventLi(e, true); }).join("") + follow.map(function (l) {
-        return '<li class="task crm" data-id="' + esc(l.id) + '" tabindex="0"><span class="t-when">Seguimiento</span><span class="t-what">' + ICON.user + " " + esc(up(l.nombre) || l.email) + (l.proxima_accion ? " — " + esc(l.proxima_accion) : "") + "</span></li>";
+        return '<li class="task crm" data-id="' + esc(l.id) + '" tabindex="0"><span class="t-when">' + (l.hora ? l.hora + "–" + fmtTime(new Date(followStart(l.seguimiento, l.hora).getTime() + FOLLOW_MIN * 60000).toISOString()) : "Seguimiento") + '</span><span class="t-what">' + ICON.user + " " + esc(up(l.nombre) || l.email) + (l.proxima_accion ? " — " + esc(l.proxima_accion) : "") + "</span></li>";
       }).join("") + "</ul>" : '<p class="muted">Nada programado este día.</p>');
   }
 
@@ -1204,7 +1216,7 @@
       l.telefono ? '<a class="btn ghost sm" href="tel:' + esc(l.telefono.replace(/[^\d+]/g, "")) + '">Llamar</a>' : "",
       l.email ? '<button type="button" class="btn ghost sm" data-act="lead-mail">Email</button>' : "",
       l.email && l.id && !S.usuario && !S.invitado ? '<button type="button" class="btn ghost sm" data-act="lead-senddoc">📎 Enviar documento</button>' : "",
-      l.id ? '<a class="btn ghost sm" href="' + gcalLink((l.proxima_accion || "Seguimiento") + " · " + (l.nombre || l.email), l.seguimiento || today(), [l.telefono, l.email, l.proyecto].filter(Boolean).join(" · ")) + '" target="_blank" rel="noopener">' + ICON.cal + " Agendar</a>" : ""
+      l.id ? '<a class="btn ghost sm" href="' + gcalLink((l.proxima_accion || "Seguimiento") + " · " + (l.nombre || l.email), l.seguimiento || today(), [l.telefono, l.email, l.proyecto].filter(Boolean).join(" · "), l.seguimiento ? l.hora : "") + '" target="_blank" rel="noopener">' + ICON.cal + " Agendar</a>" : ""
     ].join("");
     var stages = Object.keys(S.stages).map(function (k) {
       return '<button type="button" class="seg s-' + k + (k === l.etapa ? " is-on" : "") + '" data-stage="' + k + '">' + esc(S.stages[k]) + "</button>";
@@ -1220,9 +1232,9 @@
       (l.id ? '<p class="muted small">' + esc(oName(l.origen || "")) + " · alta " + fmtDate(l.creado) + "</p>" : "") + "</div>" +
       '<button type="button" class="btn icon" data-close aria-label="Cerrar">✕</button></header>' +
       (quick ? '<div class="quick">' + quick + "</div>" : "") + '<div id="send-doc-slot"></div>' +
-      (l.id && S.gcalOffer === l.id && l.seguimiento ? '<div class="gcal-offer">' + ICON.cal + "<span><b>Seguimiento el " + esc(fmtDate(l.seguimiento)) + "</b>" + (l.proxima_accion ? " · " + esc(l.proxima_accion) : "") +
+      (l.id && S.gcalOffer === l.id && l.seguimiento ? '<div class="gcal-offer">' + ICON.cal + "<span><b>Seguimiento el " + esc(followWhen(l)) + "</b>" + (l.proxima_accion ? " · " + esc(l.proxima_accion) : "") +
         '<small>Saldrá solo en tu Google Calendar en unas horas. ¿Lo quieres ya?</small></span><a class="btn primary sm" target="_blank" rel="noopener" href="' +
-        gcalLink(up(l.nombre || l.email) + " — " + (l.proxima_accion || "Seguimiento"), l.seguimiento, [l.proxima_accion, l.telefono, l.email, l.proyecto].filter(Boolean).join(" · ")) + '">Añadir a Google Calendar</a></div>' : "") +
+        gcalLink(up(l.nombre || l.email) + " — " + (l.proxima_accion || "Seguimiento"), l.seguimiento, [l.proxima_accion, l.telefono, l.email, l.proyecto].filter(Boolean).join(" · "), l.hora) + '">Añadir a Google Calendar</a></div>' : "") +
       '<div class="segs" role="group" aria-label="Etapa">' + stages + "</div>" +
       '<input type="hidden" name="etapa" value="' + esc(l.etapa) + '" />' +
       '<div class="grid">' +
@@ -1231,7 +1243,8 @@
       origenSelect(l) + select("presupuesto", "Presupuesto", l.presupuesto || "Por definir", PRESUPUESTOS) +
       field("objetivo", "Objetivo", l.objetivo, "text", true) + field("proyecto", "Proyecto de interés", l.proyecto) +
       field("valor", "Valor operación (€)", l.valor, "text") + field("etiquetas", "Etiquetas (separadas por comas)", l.etiquetas, "text", true) +
-      field("proxima_accion", "Próxima acción", l.proxima_accion) + field("seguimiento", "Fecha de seguimiento", l.seguimiento, "date") +
+      field("proxima_accion", "Próxima acción", l.proxima_accion) +
+      '<div class="f-when">' + field("seguimiento", "Fecha de seguimiento", l.seguimiento, "date") + field("hora", "Hora", l.hora, "time") + "</div>" +
       "</div>" +
       '<label class="chk"><input type="checkbox" name="boletin"' + (l.boletin ? " checked" : "") + " /> Suscrito al boletín semanal</label>" +
       '<label class="f full"><span>Añadir nota</span><textarea name="nota" rows="3" placeholder="Llamada, lo que te ha contado, siguiente paso…"></textarea></label>' +
@@ -1294,7 +1307,7 @@
     var btn = $("button[type=submit]", form);
     btn.disabled = true;
     var before = leadById(S.open) || {};
-    var dateChanged = patch.seguimiento && (patch.seguimiento !== before.seguimiento || patch.proxima_accion !== before.proxima_accion);
+    var dateChanged = patch.seguimiento && (patch.seguimiento !== before.seguimiento || (patch.hora || "") !== (before.hora || "") || patch.proxima_accion !== before.proxima_accion);
     saveLead(S.open && S.open.charAt(0) !== "_" ? S.open : "", patch).then(function (lead) {
       S.dirty = false;
       toast("Guardado");
@@ -2123,6 +2136,8 @@
       S.dirty = true;
       return;
     }
+    var wkf = t.closest(".wk-ev[data-id]"); // seguimiento con hora en la vista semanal
+    if (wkf) { openLead(wkf.getAttribute("data-id")); return; }
     var day = t.closest("[data-day]");
     if (day) {
       S.day = day.getAttribute("data-day");
@@ -2140,7 +2155,7 @@
       saveRef(rid3, { etapa: k }).then(function () { if (!S.dirty) openRef(rid3); else $$("[data-rst]").forEach(function (b) { b.classList.toggle("is-on", b === rst); }); if (S.page === "referidores") renderRefs(); toast("Etapa: " + REF_STAGES[k]); }, function (err) { toast(err.message, true); });
       return;
     }
-    var row = t.closest(".card, tr[data-id], li[data-id]");
+    var row = t.closest(".card, tr[data-id], li[data-id], .wk-ev[data-id]");
     if (row && !t.closest("a")) openLead(row.getAttribute("data-id"));
   });
 

@@ -17,7 +17,7 @@ const STAGES = [
 const FIELDS = [
   'nombre' => 120, 'email' => 160, 'telefono' => 40, 'pais' => 60, 'origen' => 60,
   'presupuesto' => 60, 'objetivo' => 80, 'proyecto' => 120, 'valor' => 20,
-  'proxima_accion' => 200, 'seguimiento' => 10, 'etiquetas' => 200,
+  'proxima_accion' => 200, 'seguimiento' => 10, 'hora' => 5, 'etiquetas' => 200,
 ];
 // Ventas: datos de la operación y sus hitos, en orden (cada hito guarda la fecha en que se cumplió).
 const SALE_FIELDS = [
@@ -238,6 +238,7 @@ function apply_patch(array $lead, array $patch) {
     if (array_key_exists($f, $patch)) $lead[$f] = cut($patch[$f], $max);
   }
   if (array_key_exists('boletin', $patch)) $lead['boletin'] = (bool) $patch['boletin'];
+  if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', (string) ($lead['hora'] ?? ''))) $lead['hora'] = ''; // hora del seguimiento (HH:MM)
   if (isset($patch['etapa']) && isset(STAGES[$patch['etapa']]) && $patch['etapa'] !== ($lead['etapa'] ?? '')) {
     $from = STAGES[$lead['etapa'] ?? 'lead'] ?? '—';
     if (!empty($lead['etapa'])) activity($lead, "Etapa: $from → " . STAGES[$patch['etapa']], 'etapa');

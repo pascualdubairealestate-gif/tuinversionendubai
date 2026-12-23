@@ -59,9 +59,13 @@ if ($action === 'feed') {
       'https://' . $host . crm_base(),
     ]));
     $next = date('Ymd', strtotime($d . ' +1 day'));
+    $h = $l['hora'] ?? '';
+    // Con hora: evento de 10 minutos a esa hora (hora local de tu Google Calendar). Sin hora: todo el día.
+    $when = preg_match('/^\d{2}:\d{2}$/', $h)
+      ? $fold('DTSTART:' . str_replace('-', '', $d) . 'T' . str_replace(':', '', $h) . '00') . $fold('DTEND:' . date('Ymd\THis', strtotime("$d $h +10 minutes")))
+      : $fold('DTSTART;VALUE=DATE:' . str_replace('-', '', $d)) . $fold('DTEND;VALUE=DATE:' . $next);
     $o .= $fold('BEGIN:VEVENT') . $fold('UID:' . $l['id'] . '-seguimiento@' . $host) . $fold('DTSTAMP:' . $stamp) .
-      $fold('LAST-MODIFIED:' . gmdate('Ymd\THis\Z', strtotime($l['actualizado'] ?? 'now'))) .
-      $fold('DTSTART;VALUE=DATE:' . str_replace('-', '', $d)) . $fold('DTEND;VALUE=DATE:' . $next) .
+      $fold('LAST-MODIFIED:' . gmdate('Ymd\THis\Z', strtotime($l['actualizado'] ?? 'now'))) . $when .
       $fold('SUMMARY:' . $esc(mb_strtoupper($name, 'UTF-8') . ($acc ? ' — ' . $acc : ' — Seguimiento'))) .
       $fold('DESCRIPTION:' . $esc($desc)) . $fold('TRANSP:TRANSPARENT') . $fold('END:VEVENT');
   }
