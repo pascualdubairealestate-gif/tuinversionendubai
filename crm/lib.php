@@ -810,3 +810,76 @@ function send_file_doc(array $doc, $to, $nombre, $mensaje = '') {
   $text = ($first ? "Hola $first," : 'Hola,') . "\n\n$cuerpo\n\nAdjunto: " . $doc['nombre'] . "\n\nPuedes responder a este correo o escribirme por WhatsApp: $wa\n\nUn abrazo,\nPascual Vidal\nConsultor inmobiliario en Dubái · RERA #97799";
   return deliver_mail($to, $titulo, $html, $text, [[$path, $doc['nombre'], doc_mime($doc['ext'] ?? '')]]);
 }
+
+/* ---------- Referidores: agencias inmobiliarias hispanohablantes que nos refieren clientes ---------- */
+const REF_FIELDS = ['agencia' => 160, 'contacto' => 120, 'telefono' => 40, 'email' => 160, 'ciudad' => 80, 'pais' => 80, 'web' => 300, 'maps' => 500, 'notas' => 3000, 'proxima' => 160, 'seguimiento' => 10];
+const REF_STAGES = ['frio' => 'En frío', 'contactado' => 'Contactado', 'interesado' => 'Interesado', 'llamada' => 'Llamada realizada', 'firmado' => 'Colaboración firmada', 'refiriendo' => 'Refiriendo clientes', 'descartado' => 'Descartado'];
+
+function ref_clean(array $in, array $base = []) {
+  $r = $base;
+  foreach (REF_FIELDS as $f => $max) if (array_key_exists($f, $in)) $r[$f] = cut(is_scalar($in[$f]) ? (string) $in[$f] : '', $max);
+  if (array_key_exists('whatsapp', $in)) $r['whatsapp'] = truthy($in['whatsapp']);
+  if (!empty($r['email'])) $r['email'] = strtolower($r['email']);
+  foreach (['web', 'maps'] as $u) if (!empty($r[$u]) && !preg_match('~^https?://~i', $r[$u])) $r[$u] = 'https://' . ltrim($r[$u], '/');
+  if (isset($r['seguimiento']) && $r['seguimiento'] !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $r['seguimiento'])) $r['seguimiento'] = '';
+  return $r;
+}
+function ref_key(array $r) {
+  if (strlen(phone_digits($r['telefono'] ?? '')) >= 7) return 't:' . substr(phone_digits($r['telefono']), -9);
+  if (!empty($r['email'])) return 'e:' . $r['email'];
+  return 'n:' . strtolower(trim(($r['agencia'] ?? '') . '|' . ($r['ciudad'] ?? '')));
+}
+function ref_new_id() { return 'r' . substr(new_id(), 1); }
+
+// Crea ($id = '') o modifica un referidor. null = no existe · false = falta el nombre de la agencia
+function ref_store($id, array $in) {
+  return with_lock('referidores', function () use ($id, $in) {
+    $list = store_read('referidores', []);
+    $idx = null;
+    foreach ($list as $i => $r) if ($r['id'] === $id) $idx = $i;
+    if ($id !== '' && $idx === null) return null;
+    $r = $idx === null ? ['id' => ref_new_id(), 'etapa' => 'frio', 'actividad' => [], 'creado' => now_iso()] : $list[$idx];
+    $r = ref_clean($in, $r);
+    if (trim($r['agencia'] ?? '') === '') return false;
+    if (isset($in['etapa']) && isset(REF_STAGES[$in['etapa']]) && $in['etapa'] !== $r['etapa']) {
+      activity($r, 'Etapa: ' . (REF_STAGES[$r['etapa']] ?? '—') . ' → ' . REF_STAGES[$in['etapa']], 'etapa');
+      $r['etapa'] = $in['etapa'];
+      if ($in['etapa'] === 'contactado' && empty($r['contactado'])) $r['contactado'] = now_iso();
+    }
+    if (!empty($in['nota'])) activity($r, cut($in['nota'], 3000), 'nota');
+    if ($idx === null) activity($r, 'Referidor creado', 'sistema');
+    $r['actualizado'] = now_iso();
+    if ($idx === null) $list[] = $r; else $list[$idx] = $r;
+    store_write('referidores', $list);
+    return $r;
+  });
+}
+
+// Añade agencias sin duplicar; si ya existe, solo rellena los campos vacíos. Devuelve [lista, nuevas, actualizadas]
+function refs_import(array $items) {
+  return with_lock('referidores', function () use ($items) {
+    $list = store_read('referidores', []);
+    $idx = [];
+    foreach ($list as $i => $r) $idx[ref_key($r)] = $i;
+    $nuevos = 0; $act = 0;
+    foreach (array_slice($items, 0, 200) as $it) {
+      if (!is_array($it)) continue;
+      if (empty($it['agencia']) && !empty($it['nombre'])) $it['agencia'] = $it['nombre'];
+      $r = ref_clean($it);
+      if (trim($r['agencia'] ?? '') === '') continue;
+      $k = ref_key($r);
+      if (isset($idx[$k])) {
+        $old = $list[$idx[$k]];
+        foreach ($r as $f => $v) if ($v !== '' && $v !== false && (($old[$f] ?? '') === '' || !isset($old[$f]))) $old[$f] = $v;
+        $old['actualizado'] = now_iso();
+        $list[$idx[$k]] = $old; $act++;
+      } else {
+        $r += ['id' => ref_new_id(), 'etapa' => 'frio', 'actividad' => [], 'creado' => now_iso()];
+        activity($r, 'Importado desde Claude (Google Maps)', 'sistema');
+        $list[] = $r; $idx[$k] = count($list) - 1; $nuevos++;
+      }
+    }
+    store_write('referidores', $list);
+    return [$list, $nuevos, $act];
+  });
+}

@@ -844,26 +844,7 @@ if ($action === 'prospect_lead' && $method === 'POST') {
   json_out(['prospectos' => $list, 'lead' => lead_visible($lead) ? $lead : null, 'leads' => visible_leads()]);
 }
 
-/* ---------- Referidores: agencias inmobiliarias hispanohablantes que nos refieren clientes ---------- */
-const REF_FIELDS = ['agencia' => 160, 'contacto' => 120, 'telefono' => 40, 'email' => 160, 'ciudad' => 80, 'pais' => 80, 'web' => 300, 'maps' => 500, 'notas' => 3000, 'proxima' => 160, 'seguimiento' => 10];
-const REF_STAGES = ['frio' => 'En frío', 'contactado' => 'Contactado', 'interesado' => 'Interesado', 'llamada' => 'Llamada realizada', 'firmado' => 'Colaboración firmada', 'refiriendo' => 'Refiriendo clientes', 'descartado' => 'Descartado'];
-
-function ref_clean(array $in, array $base = []) {
-  $r = $base;
-  foreach (REF_FIELDS as $f => $max) if (array_key_exists($f, $in)) $r[$f] = cut(is_scalar($in[$f]) ? (string) $in[$f] : '', $max);
-  if (array_key_exists('whatsapp', $in)) $r['whatsapp'] = truthy($in['whatsapp']);
-  if (!empty($r['email'])) $r['email'] = strtolower($r['email']);
-  foreach (['web', 'maps'] as $u) if (!empty($r[$u]) && !preg_match('~^https?://~i', $r[$u])) $r[$u] = 'https://' . ltrim($r[$u], '/');
-  if (isset($r['seguimiento']) && $r['seguimiento'] !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $r['seguimiento'])) $r['seguimiento'] = '';
-  return $r;
-}
-function ref_key(array $r) {
-  if (strlen(phone_digits($r['telefono'] ?? '')) >= 7) return 't:' . substr(phone_digits($r['telefono']), -9);
-  if (!empty($r['email'])) return 'e:' . $r['email'];
-  return 'n:' . strtolower(trim(($r['agencia'] ?? '') . '|' . ($r['ciudad'] ?? '')));
-}
-function ref_new_id() { return 'r' . substr(new_id(), 1); }
-
+/* ---------- Referidores (la lógica está en lib.php: la comparte el conector de Claude) ---------- */
 if ($action === 'refs') {
   require_auth(false);
   json_out(['referidores' => store_read('referidores', []), 'etapas' => REF_STAGES]);
@@ -874,26 +855,7 @@ if ($action === 'ref_save' && $method === 'POST') {
   $b = body();
   $id = (string) ($b['id'] ?? '');
   $in = is_array($b['r'] ?? null) ? $b['r'] : [];
-  $res = with_lock('referidores', function () use ($id, $in) {
-    $list = store_read('referidores', []);
-    $idx = null;
-    foreach ($list as $i => $r) if ($r['id'] === $id) $idx = $i;
-    if ($id !== '' && $idx === null) return null;
-    $r = $idx === null ? ['id' => ref_new_id(), 'etapa' => 'frio', 'actividad' => [], 'creado' => now_iso()] : $list[$idx];
-    $r = ref_clean($in, $r);
-    if (trim($r['agencia'] ?? '') === '') return false;
-    if (isset($in['etapa']) && isset(REF_STAGES[$in['etapa']]) && $in['etapa'] !== $r['etapa']) {
-      activity($r, 'Etapa: ' . (REF_STAGES[$r['etapa']] ?? '—') . ' → ' . REF_STAGES[$in['etapa']], 'etapa');
-      $r['etapa'] = $in['etapa'];
-      if ($in['etapa'] === 'contactado' && empty($r['contactado'])) $r['contactado'] = now_iso();
-    }
-    if (!empty($in['nota'])) activity($r, cut($in['nota'], 3000), 'nota');
-    if ($idx === null) activity($r, 'Referidor creado', 'sistema');
-    $r['actualizado'] = now_iso();
-    if ($idx === null) $list[] = $r; else $list[$idx] = $r;
-    store_write('referidores', $list);
-    return $r;
-  });
+  $res = ref_store($id, $in);
   if ($res === null) json_out(['error' => 'no existe'], 404);
   if ($res === false) json_out(['error' => 'Falta el nombre de la agencia'], 422);
   json_out(['referidor' => $res]);
@@ -903,31 +865,7 @@ if ($action === 'ref_import' && $method === 'POST') {
   require_auth();
   $items = body()['items'] ?? [];
   if (!is_array($items) || !$items) json_out(['error' => 'No hay agencias para importar'], 422);
-  $res = with_lock('referidores', function () use ($items) {
-    $list = store_read('referidores', []);
-    $idx = [];
-    foreach ($list as $i => $r) $idx[ref_key($r)] = $i;
-    $nuevos = 0; $act = 0;
-    foreach (array_slice($items, 0, 200) as $it) {
-      if (!is_array($it)) continue;
-      if (empty($it['agencia']) && !empty($it['nombre'])) $it['agencia'] = $it['nombre'];
-      $r = ref_clean($it);
-      if (trim($r['agencia'] ?? '') === '') continue;
-      $k = ref_key($r);
-      if (isset($idx[$k])) {
-        $old = $list[$idx[$k]];
-        foreach ($r as $f => $v) if ($v !== '' && $v !== false && (($old[$f] ?? '') === '' || !isset($old[$f]))) $old[$f] = $v;
-        $old['actualizado'] = now_iso();
-        $list[$idx[$k]] = $old; $act++;
-      } else {
-        $r += ['id' => ref_new_id(), 'etapa' => 'frio', 'actividad' => [], 'creado' => now_iso()];
-        activity($r, 'Importado desde Claude (Google Maps)', 'sistema');
-        $list[] = $r; $idx[$k] = count($list) - 1; $nuevos++;
-      }
-    }
-    store_write('referidores', $list);
-    return [$list, $nuevos, $act];
-  });
+  $res = refs_import($items);
   json_out(['referidores' => $res[0], 'nuevos' => $res[1], 'actualizados' => $res[2]]);
 }
 

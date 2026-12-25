@@ -5,7 +5,7 @@ Options -Indexes
   Header set X-Robots-Tag "noindex, nofollow"
   Header set Cache-Control "no-store"
 </IfModule>
-<FilesMatch "^(lib\.php|.*\.md)$">
+<FilesMatch "^(lib\.php|conector-lib\.php|.*\.md)$">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>
