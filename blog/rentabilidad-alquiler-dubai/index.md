@@ -1,11 +1,11 @@
 ---
-title: Rentabilidad del alquiler en Dubái en 2026: cifras reales · Pascual Vidal
+title: Rentabilidad del alquiler en Dubái en 2027: cifras reales · Pascual Vidal
 url: https://tuinversionendubai.com/blog/rentabilidad-alquiler-dubai/
 lang: es
 description: Cuánto rinde de verdad un piso en Dubái: rentabilidad bruta y neta por tipo de vivienda y zona, alquiler anual frente a vacacional y por qué desconfiar del «hasta 20 %».
 ---
 
-Guía para inversores · Actualizado el 15 de noviembre de 2026
+Guía para inversores · Actualizado el 25 de diciembre de 2026
 
 # Rentabilidad del alquiler en Dubái: *cifras reales*
 

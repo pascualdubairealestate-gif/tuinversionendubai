@@ -1,11 +1,11 @@
 ---
-title: Las mejores zonas para invertir en Dubái en 2026 · Pascual Vidal
+title: Las mejores zonas para invertir en Dubái en 2027 · Pascual Vidal
 url: https://tuinversionendubai.com/blog/mejores-zonas-invertir-dubai/
 lang: es
 description: Qué zonas de Dubái convienen según tu objetivo: rentabilidad por alquiler (JVC, Sports City), equilibrio (Business Bay, Marina), prime (Downtown) y crecimiento (Dubai South, Dubai Islands).
 ---
 
-Guía para inversores · Actualizado el 15 de noviembre de 2026
+Guía para inversores · Actualizado el 25 de diciembre de 2026
 
 # Las mejores zonas para invertir *en Dubái*
 
@@ -48,7 +48,7 @@ La pregunta que más nos hacen es «¿dónde compro?». La respuesta depende de 
 | Dubai Creek Harbour | Nueva zona prime (Emaar) | ≈ 5,4 % |
 | Downtown Dubai | Prime, máxima liquidez | ≈ 5,3 % |
 
-Rentabilidades brutas medias orientativas de 2026 (Property Monitor, vía Engel & Völkers, y REIDIN). Varían según edificio, tamaño y precio de compra.
+Rentabilidades brutas medias orientativas (últimos datos disponibles, finales de 2026) (Property Monitor, vía Engel & Völkers, y REIDIN). Varían según edificio, tamaño y precio de compra.
 
 ## Para rentabilidad: JVC y Dubai Sports City
 

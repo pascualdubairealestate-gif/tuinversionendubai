@@ -619,7 +619,7 @@ SUMMARIES.update({
 
 pages["rentabilidad"] = article(
     "rentabilidad-alquiler-dubai",
-    "Rentabilidad del alquiler en Dubái en 2026: cifras reales",
+    "Rentabilidad del alquiler en Dubái en 2027: cifras reales",
     "Rentabilidad del alquiler en Dubái: <em>cifras reales</em>",
     "Cuánto rinde de verdad un piso en Dubái: rentabilidad bruta y neta por tipo de vivienda y zona, alquiler anual frente a vacacional y por qué desconfiar del «hasta 20 %».",
     "Seguro que has visto anuncios de «rentabilidades de hasta el 20 %» en Dubái. Te explicamos qué cifras da hoy el mercado, cómo pasar de rentabilidad bruta a neta y qué tipo de propiedad rinde más.",
@@ -730,7 +730,7 @@ pages["sobre-plano"] = article(
 
 pages["zonas"] = article(
     "mejores-zonas-invertir-dubai",
-    "Las mejores zonas para invertir en Dubái en 2026",
+    "Las mejores zonas para invertir en Dubái en 2027",
     "Las mejores zonas para invertir <em>en Dubái</em>",
     "Qué zonas de Dubái convienen según tu objetivo: rentabilidad por alquiler (JVC, Sports City), equilibrio (Business Bay, Marina), prime (Downtown) y crecimiento (Dubai South, Dubai Islands).",
     "La pregunta que más nos hacen es «¿dónde compro?». La respuesta depende de lo que busques: renta mensual, revalorización o un piso para disfrutar. Te comparamos las zonas que más recomendamos, con datos de rentabilidad.",
@@ -750,7 +750,7 @@ pages["zonas"] = article(
              ["Dubai Creek Harbour", "Nueva zona prime (Emaar)", "≈ 5,4 %"],
              ["Downtown Dubai", "Prime, máxima liquidez", "≈ 5,3 %"],
          ]) +
-         p("Rentabilidades brutas medias orientativas de 2026 (Property Monitor, vía Engel &amp; Völkers, y REIDIN). Varían según edificio, tamaño y precio de compra.")),
+         p("Rentabilidades brutas medias orientativas (últimos datos disponibles, finales de 2026) (Property Monitor, vía Engel &amp; Völkers, y REIDIN). Varían según edificio, tamaño y precio de compra.")),
         ("rentabilidad", "Para rentabilidad: JVC y Dubai Sports City",
          p("Son zonas residenciales de precio medio con mucha demanda de profesionales que buscan alquiler asequible. Los estudios y apartamentos de 1 dormitorio dan los mejores porcentajes de la ciudad. La contrapartida: hay mucha oferta nueva, así que importa elegir bien el edificio y no pagar de más.")),
         ("equilibrio", "Equilibrio: Business Bay y Dubai Marina",
@@ -773,7 +773,7 @@ pages["zonas"] = article(
 
 pages["rak"] = article(
     "invertir-ras-al-khaimah-al-marjan",
-    "Invertir en Ras Al Khaimah y Al Marjan Island: guía 2026",
+    "Invertir en Ras Al Khaimah y Al Marjan Island: guía 2027",
     "Invertir en Ras Al Khaimah <em>y Al Marjan Island</em>",
     "Por qué los inversores miran Ras Al Khaimah y Al Marjan Island: el resort Wynn (apertura en 2027), precios frente a Dubái, compra en plena propiedad, riesgos y Golden Visa.",
     "Ras Al Khaimah es el emirato del que más nos preguntan después de Dubái, sobre todo por Al Marjan Island y el resort de Wynn. Te explicamos qué está pasando allí, cuánto cuesta y qué riesgos tiene.",

@@ -5,7 +5,7 @@ lang: es
 description: Descarga gratis la guía de Pascual Vidal, consultor inmobiliario en Dubái (RERA #97799): del agente con licencia a la entrega de llaves, en 10 pasos. Te llega al instante a tu correo.
 ---
 
-Guía gratuita · Edición 2026
+Guía gratuita · Edición 2027
 
 # Los 10 pasos para realizar tu inversión *con éxito* en Dubái
 
