@@ -475,6 +475,16 @@ if ($action === 'templates') {
       return $list;
     });
   }
+  // Una sola vez: la plantilla de colaboradores lleva la foto de Marina y Palm Jumeirah.
+  if (empty(config()['tpl_colab_img'])) {
+    with_lock('config', function () { $c = config(); $c['tpl_colab_img'] = 1; store_write('config', $c); });
+    $list = with_lock('plantillas', function () {
+      $list = store_read('plantillas', default_templates());
+      foreach ($list as $i => $t) if ($t['id'] === 'tcolab' || strpos($t['cuerpo'] ?? '', 'la confianza de tus clientes') !== false) $list[$i]['imagen'] = COLAB_TEMPLATE['imagen'];
+      store_write('plantillas', $list);
+      return $list;
+    });
+  }
   if (empty(config()['tpl_meta'])) {
     with_lock('config', function () { $c = config(); $c['tpl_meta'] = 1; store_write('config', $c); });
     if (!in_array('tmeta', array_column($list, 'id'), true)) { $list[] = META_TEMPLATE; store_write('plantillas', $list); }
