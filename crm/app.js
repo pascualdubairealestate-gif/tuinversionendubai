@@ -675,19 +675,37 @@
   function fillVars(txt, l) {
     l = l || {};
     var first = (l.nombre || "").split(/\s+/)[0];
-    return String(txt || "").replace(/\{nombre\}/g, first || "").replace(/\{proyecto\}/g, l.proyecto || "el proyecto").replace(/\{nombre_completo\}/g, l.nombre || "");
+    return String(txt || "").replace(/\{nombre\}/g, first || "").replace(/\{proyecto\}/g, l.proyecto || "el proyecto").replace(/\{nombre_completo\}/g, l.nombre || "").replace(/\{agencia\}/g, function () { return l.agencia || "la agencia"; });
+  }
+  // Las agencias de Referidores también son destinatarios: se buscan por su email.
+  function refByEmail(em) { return em ? (S.refs || []).filter(function (r) { return (r.email || "").toLowerCase() === em; })[0] : undefined; }
+  // Datos con los que se rellenan las etiquetas: los del contacto y, si es una agencia, su nombre y su persona de contacto.
+  function mailVars(tg) {
+    if (!tg.ref) return tg.lead || {};
+    return { nombre: tg.lead ? tg.lead.nombre : tg.ref.contacto, proyecto: tg.lead ? tg.lead.proyecto : "", agencia: tg.ref.agencia };
   }
   function mailTarget() {
     var v = (S.mail.forEmail || (S.mail.lista.length && !S.mail.to.trim() ? S.mail.lista[0] : S.mail.to)).trim().toLowerCase();
     var m = v.match(/<([^>]+)>/);
     var email = (m ? m[1] : v).trim();
-    return { email: email, lead: S.leads.filter(function (l) { return l.email && l.email === email; })[0] };
+    return { email: email, lead: S.leads.filter(function (l) { return l.email && l.email === email; })[0], ref: refByEmail(email) };
+  }
+
+  // Agencias con email que no están ya en Contactos (una por email), por orden alfabético
+  function mailRefs() {
+    var seen = {};
+    S.leads.forEach(function (l) { if (l.email) seen[l.email.toLowerCase()] = 1; });
+    return (S.refs || []).filter(function (r) {
+      var em = (r.email || "").toLowerCase();
+      if (!em || seen[em]) return false;
+      return (seen[em] = 1);
+    }).sort(function (a, b) { return up(a.agencia).localeCompare(up(b.agencia), "es"); });
   }
 
   function renderMail() {
     if (!S.tpls) {
       $("#main").innerHTML = '<p class="muted">Cargando plantillas…</p>';
-      api("templates").then(function (j) { S.tpls = j.plantillas; if (S.page === "correo") renderMail(); }).catch(function (e) { toast(e.message, true); });
+      Promise.all([api("templates"), S.refs ? null : loadRefs().catch(function () { toast("No se pudieron cargar las agencias de Referidores", true); })]).then(function (res) { S.tpls = res[0].plantillas; if (S.page === "correo") renderMail(); }).catch(function (e) { toast(e.message, true); });
       return;
     }
     var subs = S.leads.filter(function (l) { return l.boletin && l.email; });
@@ -697,11 +715,12 @@
       S.tpls.map(function (t) {
         return '<li><button class="tpl' + (S.mail.tpl === t.id ? " is-on" : "") + '" data-tpl="' + esc(t.id) + '"><b>' + esc(t.nombre) + "</b><small>" + esc(t.asunto) + "</small></button>" +
           '<button class="btn icon sm" data-act="tpl-edit" data-id="' + esc(t.id) + '" aria-label="Editar plantilla">✎</button></li>';
-      }).join("") + '</ul><p class="muted small">Usa <code>{nombre}</code> y <code>{proyecto}</code>: se rellenan con los datos del contacto.</p></section>' +
+      }).join("") + '</ul><p class="muted small">Usa <code>{nombre}</code> y <code>{proyecto}</code>: se rellenan con los datos del contacto. Con <code>{agencia}</code> sale el nombre de la agencia de Referidores.</p></section>' +
       '<section class="panel compose"><header class="panel-h"><h3>Redactar</h3></header>' +
       '<form id="mail-form" autocomplete="off">' +
       '<label class="f"><span>Para</span><span class="m-to-row"><input id="m-to" list="dl-contacts" placeholder="Escribe un nombre o email" value="' + esc(S.mail.to) + '"' + (S.mail.boletin ? " disabled" : "") + ' /><button class="btn ghost sm" type="button" data-act="to-add"' + (S.mail.boletin ? " disabled" : "") + '>+ Añadir a la lista</button><button class="btn ghost sm" type="button" data-act="to-pick"' + (S.mail.boletin ? " disabled" : "") + ">Elegir varios…</button></span></label>" +
-      '<datalist id="dl-contacts">' + S.leads.filter(function (l) { return l.email; }).map(function (l) { return "<option value=\"" + esc((l.nombre ? l.nombre + " " : "") + "<" + l.email + ">") + "\"></option>"; }).join("") + "</datalist>" +
+      '<datalist id="dl-contacts">' + S.leads.filter(function (l) { return l.email; }).map(function (l) { return "<option value=\"" + esc((l.nombre ? l.nombre + " " : "") + "<" + l.email + ">") + "\"></option>"; }).join("") +
+      mailRefs().map(function (r) { return "<option value=\"" + esc(r.agencia + " <" + r.email + ">") + "\"></option>"; }).join("") + "</datalist>" +
       '<label class="chk"><input type="checkbox" id="m-bol"' + (S.mail.boletin ? " checked" : "") + " /> Enviar a todos los suscritos al boletín (" + subs.length + ") en copia oculta</label>" +
       '<label class="f"><span>Asunto</span><input id="m-asunto" value="' + esc(S.mail.asunto) + '" /></label>' +
       '<label class="f"><span>Mensaje</span><textarea id="m-cuerpo" rows="12">' + esc(S.mail.cuerpo) + "</textarea></label>" +
@@ -712,10 +731,15 @@
       (!S.smtp ? '<p class="muted small">¿Quieres enviar con un solo botón? <button class="link-btn" type="button" data-act="settings">Conecta tu correo en Ajustes</button>.</p>' : "") +
       '<div class="m-steps"' + (S.mail.lista.length && !S.mail.boletin ? " hidden" : "") + '><b>' + (S.smtp ? "O copia y pega" : "Enviar con diseño") + ':</b> 1) <button class="btn primary sm" type="button" data-act="mail-design">Copiar correo con diseño</button> 2) <button class="btn ghost sm" type="button" data-act="mail-gmail-blank">Abrir Gmail</button> 3) pega en el mensaje con <kbd>Cmd</kbd>+<kbd>V</kbd> (o Ctrl+V).</div>' +
       '<div class="d-actions"' + (S.mail.lista.length && !S.mail.boletin ? " hidden" : "") + '><button class="btn ghost sm" type="button" data-act="mail-gmail">Gmail solo texto</button><button class="btn ghost sm" type="button" data-act="mail-app">Mi app de correo (texto)</button><button class="btn ghost sm" type="button" data-act="mail-copy">Copiar texto</button></div>' +
-      '<p class="muted small">Si el destinatario es un contacto, el envío queda anotado en su historial.</p>' +
+      '<p class="muted small">Si el destinatario es un contacto o una agencia de Referidores, el envío queda anotado en su ficha.</p>' +
       "</form>" +
-      '<header class="panel-h m-prev-h"><h3>Vista previa</h3><small class="muted">Así lo recibe ' + esc(mailTarget().lead ? (mailTarget().lead.nombre || mailTarget().email) : "tu contacto") + '</small></header><div class="m-preview" id="m-preview">' + designHtml(true) + "</div>" +
+      '<header class="panel-h m-prev-h"><h3>Vista previa</h3><small class="muted" id="m-who">Así lo recibe ' + esc(mailWho()) + '</small></header><div class="m-preview" id="m-preview">' + designHtml(true) + "</div>" +
       "</section></div>";
+  }
+
+  function mailWho() {
+    var tg = mailTarget();
+    return (tg.lead && tg.lead.nombre) || (tg.ref && tg.ref.agencia) || (tg.lead && tg.lead.email) || "tu contacto";
   }
 
   /* Envío uno a uno: una lista de destinatarios, cada uno con su correo personalizado. */
@@ -726,8 +750,8 @@
       '<button class="btn ghost sm" type="button" data-act="batch-clear">Vaciar lista</button></span></header>' +
       '<p class="muted small">' + (S.smtp ? "Cada contacto recibe su propio correo, con su nombre, desde " + esc(S.smtp) + ". También puedes enviarlos de uno en uno." : "Para cada contacto: <b>1 · Copiar</b> → <b>2 · Gmail</b> → pega con Cmd+V → Enviar. Cada uno recibe su correo con su nombre.") + "</p><ol>" +
       S.mail.lista.map(function (em) {
-        var l = S.leads.filter(function (x) { return x.email === em; })[0];
-        return '<li data-email="' + esc(em) + '" class="' + (S.mail.hechos[em] ? "done" : "") + '"><span class="who"><b>' + esc(l ? up(l.nombre) || em : em) + "</b><small>" + esc(em) + "</small></span>" +
+        var l = S.leads.filter(function (x) { return x.email === em; })[0], rf = refByEmail(em);
+        return '<li data-email="' + esc(em) + '" class="' + (S.mail.hechos[em] ? "done" : "") + '"><span class="who"><b>' + esc((l && up(l.nombre)) || (rf && rf.agencia) || em) + "</b><small>" + esc(em) + "</small></span>" +
           (S.smtp ? '<button class="btn primary sm" type="button" data-act="batch-send">Enviar</button>'
             : '<button class="btn primary sm" type="button" data-act="batch-copy">1 · Copiar</button><button class="btn ghost sm" type="button" data-act="batch-gmail">2 · Gmail</button>') +
           '<span class="ok">' + (S.mail.hechos[em] === "sent" ? "✓ Enviado" : S.mail.hechos[em] ? "✓ Abierto" : "") + '</span><button class="btn icon sm" type="button" data-act="batch-remove" aria-label="Quitar">✕</button></li>';
@@ -752,10 +776,13 @@
     $(".drawer-panel").innerHTML = '<form id="pick-form"><header class="d-head"><h2 id="d-title">Elegir destinatarios</h2><button type="button" class="btn icon" data-close aria-label="Cerrar">✕</button></header>' +
       '<div class="toolbar"><input class="search" id="pick-q" type="search" placeholder="Buscar…" /><select id="pick-etapa" aria-label="Etapa"><option value="">Todas las etapas</option>' +
       Object.keys(S.stages).map(function (k) { return '<option value="' + k + '">' + esc(S.stages[k]) + "</option>"; }).join("") + "</select>" +
-      '<select id="pick-origen" aria-label="Origen"><option value="">Todos los orígenes</option><option value="-">Sin origen</option>' + origins.map(function (o) { return '<option value="' + esc(o) + '">' + esc(oName(o)) + "</option>"; }).join("") + "</select></div>" +
+      '<select id="pick-origen" aria-label="Origen"><option value="">Todos los orígenes</option><option value="-">Sin origen</option><option value="@ref">Agencias (Referidores)</option>' + origins.map(function (o) { return '<option value="' + esc(o) + '">' + esc(oName(o)) + "</option>"; }).join("") + "</select></div>" +
       '<label class="chk"><input type="checkbox" id="pick-all" /> Marcar todos los visibles</label>' +
       '<ul class="pick-list">' + people.map(function (l) {
         return '<li data-etapa="' + esc(l.etapa) + '" data-origen="' + esc(l.origen || "") + '" data-q="' + esc((l.nombre + " " + l.email + " " + l.etiquetas + " " + l.origen).toLowerCase()) + '"><label class="chk"><input type="checkbox" value="' + esc(l.email) + '"' + (S.mail.lista.indexOf(l.email) > -1 ? " checked" : "") + " /> <span><b>" + esc(up(l.nombre) || l.email) + "</b><small>" + esc(l.email) + " · " + esc(S.stages[l.etapa] || "") + (l.origen ? " · " + esc(l.origen) : "") + "</small></span></label></li>";
+      }).join("") + mailRefs().map(function (r) {
+        var em = r.email.toLowerCase();
+        return '<li data-etapa="@ref" data-origen="@ref" data-q="' + esc([r.agencia, r.contacto, em, r.ciudad, r.pais, "referidores"].join(" ").toLowerCase()) + '"><label class="chk"><input type="checkbox" value="' + esc(em) + '"' + (S.mail.lista.indexOf(em) > -1 ? " checked" : "") + " /> <span><b>" + esc(r.agencia) + "</b><small>" + esc(em) + " · Agencia · " + esc(REF_STAGES[r.etapa || "frio"] || "") + (r.ciudad ? " · " + esc(r.ciudad) : "") + "</small></span></label></li>";
       }).join("") + "</ul>" +
       '<div class="d-actions"><button class="btn primary" type="submit">Usar los marcados</button></div></form>';
     showDrawer();
@@ -769,9 +796,8 @@
 
   function composeUrl(kind) {
     var tg = mailTarget();
-    var subj = fillVars(S.mail.asunto, tg.lead), body = fillVars(S.mail.cuerpo, tg.lead);
+    var parts = mailParts(), subj = parts.subj, body = parts.body; // sin las marcas ** y [foto], que en texto plano no se ven bien
     var bcc = S.mail.boletin ? S.leads.filter(function (l) { return l.boletin && l.email; }).map(function (l) { return l.email; }).join(",") : "";
-    if (S.mail.boletin) { subj = fillVars(S.mail.asunto, {}); body = fillVars(S.mail.cuerpo, {}).replace(/^Hola ,/m, "Hola,"); }
     if (kind === "gmail-blank") {
       return "https://mail.google.com/mail/?view=cm&fs=1" + (S.mail.boletin ? "&bcc=" + encodeURIComponent(bcc) : "&to=" + encodeURIComponent(tg.email)) + "&su=" + encodeURIComponent(subj);
     }
@@ -788,9 +814,9 @@
     return t.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)»])/g, '<a href="$1" style="color:#b35f00;">$1</a>').replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); // **texto** = negrita
   }
   function mailParts() {
-    var tg = mailTarget(), lead = S.mail.boletin ? {} : tg.lead;
-    var subj = fillVars(S.mail.asunto, lead || {}), body = fillVars(S.mail.cuerpo, lead || {});
-    if (!lead || !lead.nombre) body = body.replace(/^Hola ([,:])/m, "Hola$1");
+    var tg = mailTarget(), vars = S.mail.boletin ? {} : mailVars(tg);
+    var subj = fillVars(S.mail.asunto, vars), body = fillVars(S.mail.cuerpo, vars);
+    if (!vars.nombre) body = body.replace(/^Hola ([,:])/m, "Hola$1");
     // body: texto sin las marcas (**negrita** y la línea [foto], que dice dónde va la imagen)
     return { subj: subj, body: body.replace(/\*\*(.+?)\*\*/g, "$1").replace(/^\s*\[foto\]\s*\n?/gim, ""), raw: body };
   }
@@ -844,7 +870,7 @@
       (foot ? '<p style="margin:14px 0 6px;' + f + 'font-size:12px;color:#8a919c;">' + esc(foot) + "</p>" : "") +
       "</td></tr></table>";
   }
-  function refreshPreview() { var el = $("#m-preview"); if (el) el.innerHTML = designHtml(true); }
+  function refreshPreview() { var el = $("#m-preview"); if (el) el.innerHTML = designHtml(true); var w = $("#m-who"); if (w) w.textContent = "Así lo recibe " + mailWho(); }
   function batchRow(act) { return act.closest("[data-email]").getAttribute("data-email"); }
   function copyDesign() {
     var html = designHtml(false), text = mailParts().body;
@@ -871,6 +897,7 @@
       var tg = mailTarget(), parts = mailParts();
       return api("mail_send", { to: tg.email, asunto: parts.subj, html: designHtml(false), texto: parts.body, lead: tg.lead ? tg.lead.id : "" }).then(function (j) {
         if (j.lead) { var i = S.leads.findIndex(function (x) { return x.id === j.lead.id; }); if (i > -1) S.leads[i] = j.lead; }
+        logRefMail(tg.ref, parts.subj);
         return tg.email;
       });
     };
@@ -884,10 +911,19 @@
     if (hd) hd.textContent = "Envío uno a uno · " + S.mail.lista.filter(function (x) { return S.mail.hechos[x]; }).length + " de " + S.mail.lista.length + " enviados";
   }
 
+  // Anota el envío en la ficha de la agencia; si estaba «En frío», pasa a «Contactado» (igual que al escribirle desde su ficha)
+  function logRefMail(r, subj) {
+    if (!r) return;
+    var patch = { nota: "✉ Email enviado: " + subj };
+    if ((r.etapa || "frio") === "frio") patch.etapa = "contactado";
+    saveRef(r.id, patch).catch(function () { toast("No se pudo anotar el envío en la ficha de " + r.agencia, true); });
+  }
   function logMail() {
     var tg = mailTarget();
-    if (S.mail.boletin || !tg.lead) return;
-    saveLead(tg.lead.id, { nota: "✉ Email enviado: " + fillVars(S.mail.asunto, tg.lead) }, true).catch(function () {});
+    if (S.mail.boletin) return;
+    logRefMail(tg.ref, mailParts().subj);
+    if (!tg.lead) return;
+    saveLead(tg.lead.id, { nota: "✉ Email enviado: " + mailParts().subj }, true).catch(function () {});
   }
 
   function openTemplate(id) {
