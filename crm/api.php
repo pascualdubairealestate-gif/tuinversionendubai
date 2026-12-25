@@ -455,10 +455,25 @@ if ($action === 'templates') {
     with_lock('config', function () { $c = config(); $c['tpl_sincontacto'] = 1; store_write('config', $c); });
     if (!in_array('tsincontacto', array_column($list, 'id'), true)) { array_unshift($list, SINCONTACTO_TEMPLATE); store_write('plantillas', $list); }
   }
-  // Una sola vez: plantilla para agencias colaboradoras ({agencia} = nombre de la agencia de Referidores)
-  if (empty(config()['tpl_colab'])) {
-    with_lock('config', function () { $c = config(); $c['tpl_colab'] = 1; store_write('config', $c); });
-    if (!in_array('tcolab', array_column($list, 'id'), true)) { $list[] = COLAB_TEMPLATE; store_write('plantillas', $list); }
+  // Una sola vez: la plantilla de colaboradores que ya existía («la confianza de tus clientes») pasa a usar {agencia}.
+  // Se conserva su nombre, asunto, foto y botón; si no existe, se añade la del CRM. Sin duplicados.
+  if (empty(config()['tpl_colab2'])) {
+    with_lock('config', function () { $c = config(); $c['tpl_colab2'] = 1; store_write('config', $c); });
+    $list = with_lock('plantillas', function () {
+      $list = store_read('plantillas', default_templates());
+      $mine = null;
+      foreach ($list as $i => $t) if ($t['id'] !== 'tcolab' && strpos($t['cuerpo'] ?? '', 'la confianza de tus clientes') !== false) { $mine = $i; break; }
+      if ($mine !== null) {
+        $list[$mine]['cuerpo'] = COLAB_TEMPLATE['cuerpo'];
+        $list = array_values(array_filter($list, function ($t) { return $t['id'] !== 'tcolab'; }));
+      } else {
+        $found = false;
+        foreach ($list as $i => $t) if ($t['id'] === 'tcolab') { $list[$i] = COLAB_TEMPLATE; $found = true; }
+        if (!$found) $list[] = COLAB_TEMPLATE;
+      }
+      store_write('plantillas', $list);
+      return $list;
+    });
   }
   if (empty(config()['tpl_meta'])) {
     with_lock('config', function () { $c = config(); $c['tpl_meta'] = 1; store_write('config', $c); });
