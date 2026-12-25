@@ -1483,7 +1483,7 @@
       "3. Apunta su teléfono. Da prioridad al número de WhatsApp: si en la ficha o en la web hay un botón o enlace de WhatsApp (wa.me), usa ese número. Escríbelo con el prefijo del país (por ejemplo +1 305…). Indica whatsapp: true solo si has visto que ese número tiene WhatsApp.",
       "4. Busca su email en la web (contacto, pie de página, «sobre nosotros»). Si no aparece, déjalo vacío: no lo inventes ni lo deduzcas.",
       "5. Si aparece el nombre del responsable o de un agente que hable español, apúntalo como contacto.",
-      "6. En notas, una frase sobre la agencia (en qué zonas o tipo de propiedad trabaja, si atiende a inversores internacionales…).",
+      "6. En notas, un resumen breve de la agencia (en qué zonas o tipo de propiedad trabaja, si atiende a inversores internacionales…). En mi CRM aparece como «Resumen».",
       "",
       "No contactes a nadie: solo investiga. Descarta agencias que no atiendan en español.",
       "",
@@ -1580,9 +1580,13 @@
     var stages = Object.keys(REF_STAGES).map(function (k) {
       return '<button type="button" class="seg' + (k === (r.etapa || "frio") ? " is-on" : "") + '" style="--sc:' + REF_COLOR[k] + '" data-rst="' + k + '">' + esc(REF_STAGES[k]) + "</button>";
     }).join("");
-    var acts = (r.actividad || []).slice().reverse().map(function (a) {
-      return '<li class="a-' + esc(a.tipo) + '"><time>' + fmtDate(a.fecha, true) + "</time><p>" + esc(a.texto).replace(/\n/g, "<br>") + "</p></li>";
-    }).join("");
+    var actList = function (l) {
+      return '<ul class="timeline">' + l.map(function (a) {
+        return '<li class="a-' + esc(a.tipo) + '"><time>' + fmtDate(a.fecha, true) + "</time><p>" + esc(a.texto).replace(/\n/g, "<br>") + "</p></li>";
+      }).join("") + "</ul>";
+    };
+    var all = (r.actividad || []).slice().reverse();
+    var notas = all.filter(function (a) { return a.tipo === "nota"; }), movs = all.filter(function (a) { return a.tipo !== "nota"; });
     $(".drawer-panel").innerHTML =
       '<form id="ref-form" autocomplete="off"><input type="hidden" name="rid" value="' + esc(r.id || "") + '" />' +
       '<header class="d-head"><div><h2 id="d-title">' + (r.id ? esc(r.agencia) : "Nuevo referidor") + "</h2>" +
@@ -1596,11 +1600,13 @@
       field("web", "Web", r.web) + field("maps", "Enlace de Google Maps", r.maps) +
       field("proxima", "Próxima acción", r.proxima) + field("seguimiento", "Fecha de seguimiento", r.seguimiento, "date") + "</div>" +
       '<label class="chk"><input type="checkbox" name="whatsapp"' + (r.whatsapp ? " checked" : "") + " /> Ese teléfono tiene WhatsApp</label>" +
-      '<label class="f full"><span>Notas</span><textarea name="notas" rows="3" placeholder="Zonas en las que trabaja, tipo de clientes, comisión acordada…">' + esc(r.notas || "") + "</textarea></label>" +
-      (r.id ? '<label class="f full"><span>Añadir nota al historial</span><textarea name="nota" rows="2" placeholder="Llamada, lo que te ha dicho, siguiente paso…"></textarea></label>' : "") +
+      '<label class="f full"><span>Resumen</span><textarea name="notas" rows="8" placeholder="Qué hace, tipo de clientes, por qué encaja, comisión acordada…">' + esc(r.notas || "") + "</textarea></label>" +
       '<div class="d-actions"><button class="btn primary" type="submit">' + (r.id ? "Guardar" : "Añadir") + "</button>" +
       (r.id ? '<button class="btn danger" type="button" data-act="ref-del">Eliminar</button>' : "") + "</div>" +
-      (acts ? '<h3>Historial</h3><ul class="timeline">' + acts + "</ul>" : "") +
+      (r.id ? '<h3>Notas</h3><label class="f full"><span>Nueva nota</span><textarea name="nota" rows="2" placeholder="Llamada, lo que te ha dicho, siguiente paso…"></textarea></label>' +
+        '<div class="d-actions"><button class="btn ghost sm" type="submit">Añadir nota</button></div>' +
+        (notas.length ? actList(notas) : '<p class="muted small">Aún no hay notas.</p>') : "") +
+      (movs.length ? '<details class="ref-movs"><summary>Movimientos (' + movs.length + ")</summary>" + actList(movs) + "</details>" : "") +
       "</form>";
     showDrawer();
     if (!r.id) setTimeout(function () { var a = $("#ref-form [name=agencia]"); if (a) a.focus(); }, 60);

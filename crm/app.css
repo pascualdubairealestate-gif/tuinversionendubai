@@ -292,6 +292,8 @@ tbody tr:last-child td { border-bottom: 0; }
 .lead-docs .panel-h { margin: 8px 0 0; }
 .timeline { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 2px solid var(--line); display: grid; gap: 12px; }
 .timeline li { position: relative; }
+.ref-movs summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--mute); }
+.ref-movs .timeline { margin-top: 12px; }
 .timeline li::before { content: ""; position: absolute; left: -22px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: #c7ccd4; border: 2px solid var(--bg); }
 .timeline li.a-web::before { background: var(--amber); }
 .timeline li.a-nota::before { background: var(--s-qualified); }

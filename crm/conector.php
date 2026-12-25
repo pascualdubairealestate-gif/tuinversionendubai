@@ -56,7 +56,7 @@ function con_tools() {
     'agencia' => $s('Nombre de la agencia'), 'contacto' => $s('Responsable o agente, solo si lo publica la agencia'),
     'telefono' => $s('Con prefijo internacional, p. ej. +34 952…'), 'whatsapp' => ['type' => 'boolean', 'description' => 'true solo si se ha comprobado que ese número tiene WhatsApp'],
     'email' => $s('Correo publicado por la agencia. Vacío si no aparece'), 'ciudad' => $s('Ciudad'), 'pais' => $s('País'),
-    'web' => $s('Página web'), 'maps' => $s('Enlace de Google Maps'), 'notas' => $s('Por qué encaja y en qué trabaja'),
+    'web' => $s('Página web'), 'maps' => $s('Enlace de Google Maps'), 'notas' => $s('Resumen fijo de la agencia (campo «Resumen» de la ficha): qué hace, clientes y por qué encaja. Al actualizar, sustituye el resumen anterior'),
   ];
   $ro = ['readOnlyHint' => true, 'openWorldHint' => false];
   return [
@@ -71,7 +71,7 @@ function con_tools() {
       'inputSchema' => ['type' => 'object', 'required' => ['agencias'], 'properties' => ['agencias' => ['type' => 'array', 'minItems' => 1, 'maxItems' => CON_MAX, 'items' => ['type' => 'object', 'required' => ['agencia'], 'properties' => $campos]]]]],
     ['name' => 'actualizar_referidor', 'title' => 'Actualizar una agencia', 'annotations' => ['readOnlyHint' => false, 'destructiveHint' => true, 'idempotentHint' => false, 'openWorldHint' => false],
       'description' => 'Cambia los datos o la etapa de una agencia, o añade una nota a su historial. Solo cambian los campos que se envían.',
-      'inputSchema' => ['type' => 'object', 'required' => ['id'], 'properties' => ['id' => $s('Identificador de la agencia')] + $campos + ['etapa' => $etapa, 'proxima' => $s('Próxima acción'), 'seguimiento' => $s('Fecha de seguimiento, AAAA-MM-DD'), 'nota' => $s('Nota nueva para el historial')]]],
+      'inputSchema' => ['type' => 'object', 'required' => ['id'], 'properties' => ['id' => $s('Identificador de la agencia')] + $campos + ['etapa' => $etapa, 'proxima' => $s('Próxima acción'), 'seguimiento' => $s('Fecha de seguimiento, AAAA-MM-DD'), 'nota' => $s('Nota nueva con fecha: se suma a la lista «Notas» de la ficha sin borrar las anteriores')]]],
   ];
 }
 
