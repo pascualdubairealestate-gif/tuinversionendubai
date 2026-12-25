@@ -87,7 +87,7 @@ Tramitamos tu visado de residencia de larga duración vinculado a la inversión,
 
 Proyectos seleccionados
 
-## Oportunidades que *estudiaría* para mí.
+## Oportunidades que *estudiamos* para nosotros.
 
 **01** / 04
 
