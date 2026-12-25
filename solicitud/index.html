@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Solicitar información · Pascual Vidal · Tu inversión en Dubái</title>
-  <meta name="description" content="Cuéntanos tu caso en 30 segundos y te asesoramos sobre tu inversión inmobiliaria en Dubái." />
+  <meta name="description" content="Cuéntanos tu caso en 30 segundos, te asesoraremos sobre tu inversión inmobiliaria en Dubái." />
   <meta name="robots" content="noindex" />
   <meta name="theme-color" content="#ffffff" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070d18'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' fill='%23d9c7a7' text-anchor='middle'%3EPV%3C/text%3E%3C/svg%3E" />
@@ -123,6 +123,42 @@
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .rv { opacity: 1; transform: none; transition: none; } .cue i { animation: none; } }
     @media (max-width: 560px) { .brand-text { display: none; } }
       .brand-mark { width: 56px; height: 56px; border: 0; border-radius: 0; overflow: visible; } .brand-mark img { display: block; width: 100%; height: 100%; }
+
+    /* Todo en una pantalla: introducción y formulario juntos, sin tener que deslizar */
+    .hero { min-height: 0; padding-block: 84px 22px; }
+    .form { padding-block: 26px 40px; }
+    .field { margin-bottom: 16px; }
+    .sub { margin-bottom: 18px; }
+    #main[hidden] { display: none; }
+    @media (min-width: 900px) {
+      #main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100vh; min-height: 100svh; }
+      .hero-bg { display: flex; align-items: center; }
+      .hero { padding-block: 100px 60px; }
+      .form { display: flex; flex-direction: column; justify-content: center; padding-block: 40px; }
+    }
+    @media (max-width: 899px) {
+      .hero { padding-block: 72px 14px; }
+      h1 { font-size: clamp(28px, 8vw, 40px); margin-bottom: 8px; }
+      .eyebrow, .ticks, .form h2, .form .sub, .safe { display: none; }
+      .lead { font-size: 15px; line-height: 1.45; }
+      .form { padding-block: 16px 24px; }
+      .field { margin-bottom: 12px; }
+      .lbl { font-size: 14px; margin-bottom: 6px; }
+      .lbl .opt-t { font-size: 12px; }
+      .box { min-height: 48px; padding-block: 10px; }
+      .btn { margin-top: 14px; min-height: 52px; }
+      .consent { font-size: 13px; }
+    }
+    .sh { display: none; }
+    @media (max-width: 899px) {
+      .duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+      .duo .lg { display: none; }
+      .duo .sh { display: inline; }
+      .duo .lbl { flex-wrap: wrap; gap: 4px; }
+      .duo .menu { right: auto; width: max(100%, 250px); }
+      .duo .field:last-child .menu { left: auto; right: 0; }
+      .duo .box { font-size: 15px; }
+    }
   </style>
 </head>
 <body>
@@ -137,14 +173,13 @@
     <div class="hero-bg">
     <section class="hero wrap">
       <p class="eyebrow rv">Asesoría gratuita</p>
-      <h1 class="rv">Tu inversión en Dubái <em>con criterio</em></h1>
-      <p class="lead rv">Cuéntanos tu caso en 30 segundos y te escribimos por WhatsApp para asesorarte, sin compromiso.</p>
+      <h1 class="rv">Tu inversión en Dubái <em>con criterio y transparencia</em></h1>
+      <p class="lead rv">Cuéntanos tu caso en 30 segundos, te escribiremos por WhatsApp para asesorarte, sin compromiso.</p>
       <ul class="ticks rv">
         <li>Proyectos seleccionados según tu objetivo</li>
         <li>Sin comisiones para ti: las paga el promotor</li>
         <li>Te acompaño en todo el proceso, de la reserva a las llaves</li>
       </ul>
-      <a class="cue" href="#form" aria-label="Ir al formulario"><span>Desliza</span><i aria-hidden="true">↓</i></a>
     </section>
     </div>
 
@@ -173,8 +208,9 @@
           <p class="err" id="eTel" role="alert"></p>
         </div>
 
+        <div class="duo">
         <div class="field rv">
-          <span class="lbl" id="preL">Mayor preocupación antes de invertir <span class="opt-t">(opcional · puedes elegir varias)</span></span>
+          <span class="lbl" id="preL"><span class="lg">Mayor preocupación antes de invertir</span><span class="sh">Preocupación</span> <span class="opt-t">(opcional<span class="lg"> · varias</span>)</span></span>
           <div class="dd" id="preDD">
             <button type="button" class="box empty" aria-haspopup="true" aria-expanded="false" aria-labelledby="preL preTxt"><span id="preTxt">Elige una o varias</span><span class="car" aria-hidden="true">▾</span></button>
             <div class="menu" hidden>
@@ -185,13 +221,14 @@
         </div>
 
         <div class="field rv">
-          <span class="lbl" id="capL">Capital a invertir <span class="opt-t">(opcional)</span></span>
+          <span class="lbl" id="capL"><span class="lg">Capital a invertir</span><span class="sh">Capital</span> <span class="opt-t">(opcional)</span></span>
           <div class="dd" id="capDD">
             <button type="button" class="box empty" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="capL capTxt"><span id="capTxt">Elige una opción</span><span class="car" aria-hidden="true">▾</span></button>
             <div class="menu" hidden>
               <ul id="capList" role="listbox" aria-labelledby="capL"></ul>
             </div>
           </div>
+        </div>
         </div>
 
         <div class="rv">
