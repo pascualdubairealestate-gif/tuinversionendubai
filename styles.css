@@ -665,6 +665,7 @@ svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1
   .nav-actions .btn-wa span { display: none; }
   .nav-actions .btn-wa { padding: 11px; width: 44px; height: 44px; }
   .brand-text small { display: none; }
+  .brand-text strong { font-size: 19px; white-space: nowrap; }
   .hero-ctas .btn { width: 100%; }
   .hero-facts { gap: 16px; }
   .hero-facts b { font-size: 32px; }
@@ -889,3 +890,8 @@ body, .splash { background: var(--sand-bg); }
 .np-logo img { display: block; width: 100%; height: 100%; }
 .splash-arch { width: 110px; height: 110px; border: 0; border-radius: 0; overflow: visible; }
 .splash-arch img { display: block; width: 100%; height: 100%; }
+
+@media (max-width: 380px) {
+  .brand-text strong { font-size: 16.5px; }
+  .brand-mark img { width: 36px; height: 36px; }
+}
