@@ -7,7 +7,7 @@ description: Invierte en Dubái con Pascual Vidal, consultor español (RERA #977
 
 # Consultor inmobiliario español en Dubái · RERA Tu inversión en *Dubái*
 
-con **Pascual Vidal**
+con **asesores que hablan tu idioma**
 
 Te asesoro como consultor, no como comercial. Elegimos juntos la propiedad adecuada y, una vez eres propietario, estamos ahí para siempre.
 
