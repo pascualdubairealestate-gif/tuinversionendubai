@@ -239,8 +239,6 @@ svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1
 /* ---------- Sobre mí ---------- */
 .about-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(40px, 7vw, 110px); align-items: center; }
 .about-visual { margin: 0; position: relative; }
-.arch-about { aspect-ratio: 9 / 10; }
-.arch-about img { object-position: 58% 20%; }
 .about-stamp {
   position: absolute; right: -24px; top: 18%;
   width: 124px; height: 124px; border-radius: 50%;
