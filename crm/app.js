@@ -11,7 +11,7 @@
     cal: {}, calErr: "", month: null, day: null, calView: savedCalView(),
     tpls: null, docs: null, carpetas: [], carpeta: "", newFolder: false, docSort: "fecha", docDir: "desc", mail: { to: "", tpl: "", asunto: "", cuerpo: "", boletin: false, imagen: "", boton: false, lista: [], hechos: {}, forEmail: "" }
   };
-  var PAGES = { inicio: "Inicio", contactos: "Contactos", ventas: "Ventas", busquedas: "Búsquedas potenciales", referidores: "Referidores", correo: "Correo", calendario: "Calendario", documentos: "Documentos" };
+  var PAGES = { inicio: "Inicio", contactos: "Contactos", ventas: "Ventas", referidores: "Colaboradores", correo: "Correo", calendario: "Calendario", documentos: "Documentos" };
   var STAGE_HINT = {
     lead: "Acaba de llegar",
     qualified: "Presupuesto y plazo claros",
@@ -705,7 +705,7 @@
   function renderMail() {
     if (!S.tpls) {
       $("#main").innerHTML = '<p class="muted">Cargando plantillas…</p>';
-      Promise.all([api("templates"), S.refs ? null : loadRefs().catch(function () { toast("No se pudieron cargar las agencias de Referidores", true); })]).then(function (res) { S.tpls = res[0].plantillas; if (S.page === "correo") renderMail(); }).catch(function (e) { toast(e.message, true); });
+      Promise.all([api("templates"), S.refs ? null : loadRefs().catch(function () { toast("No se pudieron cargar las agencias de Colaboradores", true); })]).then(function (res) { S.tpls = res[0].plantillas; if (S.page === "correo") renderMail(); }).catch(function (e) { toast(e.message, true); });
       return;
     }
     var subs = S.leads.filter(function (l) { return l.boletin && l.email; });
@@ -715,7 +715,7 @@
       S.tpls.map(function (t) {
         return '<li><button class="tpl' + (S.mail.tpl === t.id ? " is-on" : "") + '" data-tpl="' + esc(t.id) + '"><b>' + esc(t.nombre) + "</b><small>" + esc(t.asunto) + "</small></button>" +
           '<button class="btn icon sm" data-act="tpl-edit" data-id="' + esc(t.id) + '" aria-label="Editar plantilla">✎</button></li>';
-      }).join("") + '</ul><p class="muted small">Usa <code>{nombre}</code> y <code>{proyecto}</code>: se rellenan con los datos del contacto. Con <code>{agencia}</code> sale el nombre de la agencia de Referidores.</p></section>' +
+      }).join("") + '</ul><p class="muted small">Usa <code>{nombre}</code> y <code>{proyecto}</code>: se rellenan con los datos del contacto. Con <code>{agencia}</code> sale el nombre de la agencia de Colaboradores.</p></section>' +
       '<section class="panel compose"><header class="panel-h"><h3>Redactar</h3></header>' +
       '<form id="mail-form" autocomplete="off">' +
       '<label class="f"><span>Para</span><span class="m-to-row"><input id="m-to" list="dl-contacts" placeholder="Escribe un nombre o email" value="' + esc(S.mail.to) + '"' + (S.mail.boletin ? " disabled" : "") + ' /><button class="btn ghost sm" type="button" data-act="to-add"' + (S.mail.boletin ? " disabled" : "") + '>+ Añadir a la lista</button><button class="btn ghost sm" type="button" data-act="to-pick"' + (S.mail.boletin ? " disabled" : "") + ">Elegir varios…</button></span></label>" +
@@ -731,7 +731,7 @@
       (!S.smtp ? '<p class="muted small">¿Quieres enviar con un solo botón? <button class="link-btn" type="button" data-act="settings">Conecta tu correo en Ajustes</button>.</p>' : "") +
       '<div class="m-steps"' + (S.mail.lista.length && !S.mail.boletin ? " hidden" : "") + '><b>' + (S.smtp ? "O copia y pega" : "Enviar con diseño") + ':</b> 1) <button class="btn primary sm" type="button" data-act="mail-design">Copiar correo con diseño</button> 2) <button class="btn ghost sm" type="button" data-act="mail-gmail-blank">Abrir Gmail</button> 3) pega en el mensaje con <kbd>Cmd</kbd>+<kbd>V</kbd> (o Ctrl+V).</div>' +
       '<div class="d-actions"' + (S.mail.lista.length && !S.mail.boletin ? " hidden" : "") + '><button class="btn ghost sm" type="button" data-act="mail-gmail">Gmail solo texto</button><button class="btn ghost sm" type="button" data-act="mail-app">Mi app de correo (texto)</button><button class="btn ghost sm" type="button" data-act="mail-copy">Copiar texto</button></div>' +
-      '<p class="muted small">Si el destinatario es un contacto o una agencia de Referidores, el envío queda anotado en su ficha.</p>' +
+      '<p class="muted small">Si el destinatario es un contacto o una agencia de Colaboradores, el envío queda anotado en su ficha.</p>' +
       "</form>" +
       '<header class="panel-h m-prev-h"><h3>Vista previa</h3><small class="muted" id="m-who">Así lo recibe ' + esc(mailWho()) + '</small></header><div class="m-preview" id="m-preview">' + designHtml(true) + "</div>" +
       "</section></div>";
@@ -776,13 +776,13 @@
     $(".drawer-panel").innerHTML = '<form id="pick-form"><header class="d-head"><h2 id="d-title">Elegir destinatarios</h2><button type="button" class="btn icon" data-close aria-label="Cerrar">✕</button></header>' +
       '<div class="toolbar"><input class="search" id="pick-q" type="search" placeholder="Buscar…" /><select id="pick-etapa" aria-label="Etapa"><option value="">Todas las etapas</option>' +
       Object.keys(S.stages).map(function (k) { return '<option value="' + k + '">' + esc(S.stages[k]) + "</option>"; }).join("") + "</select>" +
-      '<select id="pick-origen" aria-label="Origen"><option value="">Todos los orígenes</option><option value="-">Sin origen</option><option value="@ref">Agencias (Referidores)</option>' + origins.map(function (o) { return '<option value="' + esc(o) + '">' + esc(oName(o)) + "</option>"; }).join("") + "</select></div>" +
+      '<select id="pick-origen" aria-label="Origen"><option value="">Todos los orígenes</option><option value="-">Sin origen</option><option value="@ref">Agencias (Colaboradores)</option>' + origins.map(function (o) { return '<option value="' + esc(o) + '">' + esc(oName(o)) + "</option>"; }).join("") + "</select></div>" +
       '<label class="chk"><input type="checkbox" id="pick-all" /> Marcar todos los visibles</label>' +
       '<ul class="pick-list">' + people.map(function (l) {
         return '<li data-etapa="' + esc(l.etapa) + '" data-origen="' + esc(l.origen || "") + '" data-q="' + esc((l.nombre + " " + l.email + " " + l.etiquetas + " " + l.origen).toLowerCase()) + '"><label class="chk"><input type="checkbox" value="' + esc(l.email) + '"' + (S.mail.lista.indexOf(l.email) > -1 ? " checked" : "") + " /> <span><b>" + esc(up(l.nombre) || l.email) + "</b><small>" + esc(l.email) + " · " + esc(S.stages[l.etapa] || "") + (l.origen ? " · " + esc(l.origen) : "") + "</small></span></label></li>";
       }).join("") + mailRefs().map(function (r) {
         var em = r.email.toLowerCase();
-        return '<li data-etapa="@ref" data-origen="@ref" data-q="' + esc([r.agencia, r.contacto, em, r.ciudad, r.pais, "referidores"].join(" ").toLowerCase()) + '"><label class="chk"><input type="checkbox" value="' + esc(em) + '"' + (S.mail.lista.indexOf(em) > -1 ? " checked" : "") + " /> <span><b>" + esc(r.agencia) + "</b><small>" + esc(em) + " · Agencia · " + esc(REF_STAGES[r.etapa || "frio"] || "") + (r.ciudad ? " · " + esc(r.ciudad) : "") + "</small></span></label></li>";
+        return '<li data-etapa="@ref" data-origen="@ref" data-q="' + esc([r.agencia, r.contacto, em, r.ciudad, r.pais, "referidores colaboradores"].join(" ").toLowerCase()) + '"><label class="chk"><input type="checkbox" value="' + esc(em) + '"' + (S.mail.lista.indexOf(em) > -1 ? " checked" : "") + " /> <span><b>" + esc(r.agencia) + "</b><small>" + esc(em) + " · Agencia · " + esc(REF_STAGES[r.etapa || "frio"] || "") + (r.ciudad ? " · " + esc(r.ciudad) : "") + "</small></span></label></li>";
       }).join("") + "</ul>" +
       '<div class="d-actions"><button class="btn primary" type="submit">Usar los marcados</button></div></form>';
     showDrawer();
@@ -1558,7 +1558,7 @@
   }
   function renderRefs() {
     if (!S.refs) {
-      $("#main").innerHTML = '<p class="muted">Cargando referidores…</p>';
+      $("#main").innerHTML = '<p class="muted">Cargando colaboradores…</p>';
       loadRefs().then(function () { if (S.page === "referidores") renderRefs(); }).catch(function (e) { toast(e.message, true); });
       return;
     }
@@ -1574,7 +1574,7 @@
       '<div class="pros-btns"><input id="ref-city" class="ref-city" placeholder="Ciudad (p. ej. Miami)" value="' + esc(S.refCity || "") + '" />' +
       '<button type="button" class="btn primary" data-act="ref-prompt">Copiar instrucciones para Claude</button>' +
       '<button type="button" class="btn ghost" data-act="ref-import">Importar de Claude</button>' +
-      '<button type="button" class="btn ghost" data-act="ref-new">+ Nuevo referidor</button></div></section>' +
+      '<button type="button" class="btn ghost" data-act="ref-new">+ Nuevo colaborador</button></div></section>' +
       (S.refImport ? '<form id="ref-import-form" class="panel pros-import"><label class="f"><span>Pega aquí lo que te ha dado Claude</span>' +
         '<textarea name="json" rows="8" placeholder=\'[{"agencia": "…", "telefono": "+1 305…", "whatsapp": true, "email": "…", "ciudad": "Miami", "pais": "Estados Unidos"}]\'></textarea></label>' +
         '<div class="d-actions"><button class="btn primary" type="submit">Importar</button><button class="btn ghost" type="button" data-act="ref-import">Cancelar</button></div></form>' : "") +
@@ -1592,7 +1592,7 @@
         return '<section class="col" data-rstage="' + k + '"><header><div><h2>' + fold + dot + esc(REF_STAGES[k]) + "</h2><small>" + REF_HINT[k] + "</small></div>" +
           '<span class="count">' + items.length + "</span></header>" +
           '<div class="cards">' + (items.map(refCard).join("") || '<p class="empty">Arrastra aquí</p>') + "</div></section>";
-      }).join("") + "</div>" : '<p class="empty big">Aún no hay referidores. Escribe una ciudad, copia las instrucciones y pídele a Claude que busque agencias en Google Maps.</p>');
+      }).join("") + "</div>" : '<p class="empty big">Aún no hay colaboradores. Escribe una ciudad, copia las instrucciones y pídele a Claude que busque agencias en Google Maps.</p>');
   }
   function saveRef(id, r) { return api("ref_save", { id: id, r: r }).then(function (j) { var x = j.referidor; var found = false; S.refs = S.refs.map(function (y) { if (y.id === x.id) { found = true; return x; } return y; }); if (!found) S.refs.push(x); return x; }); }
   function dropRef(id, stage) {
@@ -1627,7 +1627,7 @@
     var notas = all.filter(function (a) { return a.tipo === "nota"; }), movs = all.filter(function (a) { return a.tipo !== "nota"; });
     $(".drawer-panel").innerHTML =
       '<form id="ref-form" autocomplete="off"><input type="hidden" name="rid" value="' + esc(r.id || "") + '" />' +
-      '<header class="d-head"><div><h2 id="d-title">' + (r.id ? esc(r.agencia) : "Nuevo referidor") + "</h2>" +
+      '<header class="d-head"><div><h2 id="d-title">' + (r.id ? esc(r.agencia) : "Nuevo colaborador") + "</h2>" +
       (r.id ? '<p class="muted small">' + esc([r.ciudad, r.pais].filter(Boolean).join(", ")) + " · añadida " + fmtDate(r.creado) + "</p>" : "") + "</div>" +
       '<button type="button" class="btn icon" data-close aria-label="Cerrar">✕</button></header>' +
       (quick ? '<div class="quick">' + quick + "</div>" : "") +
@@ -1913,7 +1913,7 @@
       if (a === "ref-new") { openRef(null); return; }
       if (a === "ref-del") {
         var rid = $("#ref-form [name=rid]").value, rr = refById(rid);
-        if (rr && confirm("¿Eliminar «" + rr.agencia + "» de Referidores?")) api("ref_delete", { id: rid }).then(function (j) { S.refs = j.referidores; closeDrawer(true); renderRefs(); toast("Eliminada"); }, function (err) { toast(err.message, true); });
+        if (rr && confirm("¿Eliminar «" + rr.agencia + "» de Colaboradores?")) api("ref_delete", { id: rid }).then(function (j) { S.refs = j.referidores; closeDrawer(true); renderRefs(); toast("Eliminada"); }, function (err) { toast(err.message, true); });
         return;
       }
       if (a === "ref-mail") {
@@ -2278,7 +2278,7 @@
       $$("input[name], textarea[name]", f).forEach(function (x) { if (x.name === "rid") return; rd[x.name] = x.type === "checkbox" ? x.checked : x.value.trim(); });
       if (!rd.agencia) { toast("Pon el nombre de la agencia", true); return; }
       var ridf = f.elements.rid.value;
-      saveRef(ridf, rd).then(function (x) { S.dirty = false; if (ridf) openRef(x.id); else closeDrawer(true); renderRefs(); toast(ridf ? "Guardado" : "Referidor añadido"); }, function (err) { toast(err.message, true); });
+      saveRef(ridf, rd).then(function (x) { S.dirty = false; if (ridf) openRef(x.id); else closeDrawer(true); renderRefs(); toast(ridf ? "Guardado" : "Colaborador añadido"); }, function (err) { toast(err.message, true); });
       return;
     }
     if (fid === "ref-import-form") {
