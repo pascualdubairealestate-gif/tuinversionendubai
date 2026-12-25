@@ -1531,8 +1531,10 @@
   function loadRefs() { return api("refs").then(function (j) { S.refs = j.referidores || []; return S.refs; }); }
   function refById(id) { return (S.refs || []).filter(function (r) { return r.id === id; })[0]; }
   function refWa(r, withMsg) { var w = waLink(r.telefono); return w ? w + (withMsg ? "?text=" + encodeURIComponent(refMsg(r)) : "") : ""; }
-  function refMail(r) {
-    return "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(r.email || "") + "&su=" + encodeURIComponent("Colaboración con " + (r.agencia || "vuestra agencia") + " · inversores en Dubái") + "&body=" + encodeURIComponent(refMsg(r));
+  // La plantilla de colaboradores: la que tiene el texto «la confianza de tus clientes» o, si no, la del CRM
+  function colabTpl() {
+    var l = S.tpls || [];
+    return l.filter(function (t) { return t.id !== "tcolab" && (t.cuerpo || "").indexOf("la confianza de tus clientes") > -1; })[0] || l.filter(function (t) { return t.id === "tcolab"; })[0];
   }
   function refFiltered() {
     var q = (S.refQ || "").toLowerCase().trim(), pais = S.refPais || "";
@@ -1609,7 +1611,7 @@
     var quick = [
       wa ? '<a class="btn wa sm" href="' + esc(wa) + '" target="_blank" rel="noopener" data-act="ref-wa">WhatsApp con mensaje</a>' : "",
       r.telefono ? '<a class="btn ghost sm" href="tel:' + esc(r.telefono.replace(/[^\d+]/g, "")) + '">Llamar</a>' : "",
-      r.email ? '<a class="btn ghost sm" href="' + esc(refMail(r)) + '" target="_blank" rel="noopener" data-act="ref-mail">Email</a>' : "",
+      r.email ? '<button type="button" class="btn ghost sm" data-act="ref-mail">Email</button>' : "",
       r.maps ? '<a class="btn ghost sm" href="' + esc(r.maps) + '" target="_blank" rel="noopener">Google Maps</a>' : "",
       r.web ? '<a class="btn ghost sm" href="' + esc(r.web) + '" target="_blank" rel="noopener">Web</a>' : ""
     ].join("");
@@ -1914,10 +1916,25 @@
         if (rr && confirm("¿Eliminar «" + rr.agencia + "» de Referidores?")) api("ref_delete", { id: rid }).then(function (j) { S.refs = j.referidores; closeDrawer(true); renderRefs(); toast("Eliminada"); }, function (err) { toast(err.message, true); });
         return;
       }
-      if (a === "ref-wa" || a === "ref-mail") {
+      if (a === "ref-mail") {
+        // Abre Correo con la plantilla de colaboradores y la agencia ya puesta en «Para» ({agencia} se rellena sola)
+        var r3 = refById($("#ref-form [name=rid]").value);
+        if (!r3 || !r3.email) return;
+        if (S.dirty && !confirm("Tienes cambios sin guardar. ¿Ir a Correo igualmente?")) return;
+        closeDrawer(true);
+        (S.tpls ? Promise.resolve() : api("templates").then(function (j) { S.tpls = j.plantillas; })).then(function () {
+          var tp = colabTpl();
+          S.mail.to = r3.agencia + " <" + r3.email.toLowerCase() + ">"; S.mail.boletin = false; S.mail.lista = []; S.mail.hechos = {};
+          if (tp) { S.mail.tpl = tp.id; S.mail.asunto = tp.asunto; S.mail.cuerpo = tp.cuerpo; S.mail.imagen = tp.imagen || ""; S.mail.boton = !!tp.boton; }
+          if (location.hash === "#correo") go("correo"); else location.hash = "#correo";
+          if (!tp) toast("No encuentro la plantilla de colaboradores: elige una a la izquierda", true);
+        }, function (err) { toast(err.message, true); });
+        return;
+      }
+      if (a === "ref-wa") {
         // Al escribirles por primera vez, pasa sola a «Contactado» (el enlace se abre igual)
         var rid2 = $("#ref-form [name=rid]").value, r2 = refById(rid2);
-        if (r2 && (r2.etapa || "frio") === "frio") saveRef(rid2, { etapa: "contactado", nota: "Primer mensaje enviado por " + (a === "ref-wa" ? "WhatsApp" : "email") }).then(function () { if (S.page === "referidores") renderRefs(); if (S.open === "_r" + rid2 && !S.dirty) openRef(rid2); }, function () {});
+        if (r2 && (r2.etapa || "frio") === "frio") saveRef(rid2, { etapa: "contactado", nota: "Primer mensaje enviado por WhatsApp" }).then(function () { if (S.page === "referidores") renderRefs(); if (S.open === "_r" + rid2 && !S.dirty) openRef(rid2); }, function () {});
         return;
       }
       if (a === "guest-off" && confirm("¿Quitar el acceso de invitado? Quien esté dentro como invitado saldrá del CRM.")) {
