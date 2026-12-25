@@ -9,36 +9,36 @@ Consultor inmobiliario en Dubái · RERA #97799
 
 # Pascual Vidal, *consultor inmobiliario* español en Dubái
 
-Ayudo a hispanohablantes a invertir en propiedades en Dubái y Emiratos, y sigo a su lado después de la compra.
+Ayuda a hispanohablantes a invertir en propiedades en Dubái y Emiratos, junto a su equipo, y sigue a su lado después de la compra.
 
 **En esta página**
 
-1. [Quién soy](https://tuinversionendubai.com/sobre-pascual-vidal/#a1)
-2. [A quién ayudo](https://tuinversionendubai.com/sobre-pascual-vidal/#a2)
-3. [Cómo trabajo](https://tuinversionendubai.com/sobre-pascual-vidal/#a3)
-4. [Dónde puedes verme](https://tuinversionendubai.com/sobre-pascual-vidal/#a4)
+1. [Quién es](https://tuinversionendubai.com/sobre-pascual-vidal/#a1)
+2. [A quién ayudamos](https://tuinversionendubai.com/sobre-pascual-vidal/#a2)
+3. [Cómo trabajamos](https://tuinversionendubai.com/sobre-pascual-vidal/#a3)
+4. [Dónde puedes vernos](https://tuinversionendubai.com/sobre-pascual-vidal/#a4)
 
-## Quién soy
+## Quién es
 
-Soy **Pascual Vidal**, consultor inmobiliario español afincado en Dubái. Llevo tres años en el mercado inmobiliario de Emiratos y vivo aquí los 12 meses del año.
+**Pascual Vidal** es consultor inmobiliario español afincado en Dubái. Lleva tres años en el mercado inmobiliario de Emiratos, vive aquí los 12 meses del año y trabaja con un equipo de asesores que hablan tu idioma.
 
-Estoy registrado como agente en **RERA** (Real Estate Regulatory Agency, el regulador del Dubai Land Department) con el número **97799**. He gestionado más de **90 operaciones** en Dubái.
+Está registrado como agente en **RERA** (Real Estate Regulatory Agency, el regulador del Dubai Land Department) con el número **97799**. Junto a su equipo ha gestionado más de **90 operaciones** en Dubái.
 
-## A quién ayudo
+## A quién ayudamos
 
 A inversores hispanohablantes —de España, México, Colombia, Argentina, Chile, Perú y Estados Unidos— que quieren comprar una propiedad en Dubái, Abu Dabi o Ras Al Khaimah, sobre todo de obra nueva, y que no quieren quedarse solos una vez firmada la compra.
 
-## Cómo trabajo
+## Cómo trabajamos
 
-- **Consultor, no comercial:** antes de recomendarte una propiedad analizamos tu objetivo y tu presupuesto y hacemos los números reales.
+- **Consultores, no comerciales:** antes de recomendarte una propiedad analizamos tu objetivo y tu presupuesto y hacemos los números reales.
 - **Compra en remoto:** reserva, contratos, pagos y registro en el Dubai Land Department sin que tengas que viajar.
 - **Después de comprar:** entrega de llaves, amueblado a medida, alquiler vacacional o anual, mantenimiento, reventa y Golden Visa.
 
-## Dónde puedes verme
+## Dónde puedes vernos
 
-Explico el mercado de Dubái en mi canal de [YouTube](https://www.youtube.com/@pascual.dubairealestate) y en [Instagram](https://www.instagram.com/pascual.dubairealestate/), y por escrito en el [blog](https://tuinversionendubai.com/blog/).
+Explicamos el mercado de Dubái en el canal de [YouTube](https://www.youtube.com/@pascual.dubairealestate) y en [Instagram](https://www.instagram.com/pascual.dubairealestate/), y por escrito en el [blog](https://tuinversionendubai.com/blog/).
 
-## Mis guías
+## Nuestras guías
 
 - [Rentabilidad del alquiler en Dubái en 2026: cifras reales](https://tuinversionendubai.com/blog/rentabilidad-alquiler-dubai/)
 - [Comprar sobre plano en Dubái: cómo funciona y qué riesgos tiene](https://tuinversionendubai.com/blog/comprar-sobre-plano-dubai/)
@@ -59,7 +59,7 @@ Consultoría gratuita
 
 En 20 minutos vemos tu presupuesto, tu objetivo y qué zonas encajan contigo. Sin compromiso.
 
-[Escríbeme por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
+[Escríbenos por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
 [Reservar llamada](https://tuinversionendubai.com/#contacto)
 
 ---

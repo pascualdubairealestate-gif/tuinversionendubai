@@ -37,9 +37,9 @@ Quién la escribe
 
 ## Pascual Vidal
 
-Consultor inmobiliario español en Dubái. Vivo aquí los 12 meses del año y he gestionado más de 90 operaciones para inversores de España y Latinoamérica.
+Consultor inmobiliario español en Dubái (RERA #97799). Vive aquí los 12 meses del año y, con su equipo, ha gestionado más de 90 operaciones para inversores de España y Latinoamérica.
 
-En Dubái hay muchos comerciales y pocos consultores. Esta guía es lo que le explico a cada cliente antes de comprar, para que decida con información y no con prisas.
+En Dubái hay muchos comerciales y pocos consultores. Esta guía es lo que le explicamos a cada cliente antes de comprar, para que decida con información y no con prisas.
 
 Consultor registrado · **RERA #97799**
 

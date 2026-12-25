@@ -9,7 +9,7 @@ Guía para inversores · Actualizado el 13 de noviembre de 2026
 
 # Invertir en Dubái *desde España*
 
-España es de donde más me escriben para invertir en Dubái. Te explico cuánto cuesta en euros, cómo mandar el dinero, si puedes financiarlo, qué declaras a Hacienda y cómo se compra a 6.000 kilómetros sin perder el control.
+España es de donde más nos escriben para invertir en Dubái. Te explicamos cuánto cuesta en euros, cómo mandar el dinero, si puedes financiarlo, qué declaras a Hacienda y cómo se compra a 6.000 kilómetros sin perder el control.
 
 [**Pascual Vidal**](https://tuinversionendubai.com/sobre-pascual-vidal/)Consultor inmobiliario en Dubái · RERA #97799 · 13 de noviembre de 2026
 
@@ -68,7 +68,7 @@ Si sigues siendo residente fiscal en España, el piso de Dubái cuenta en tu IRP
 
 ## Comprar sin viajar
 
-Todo se puede hacer desde España: elección, reserva, firma electrónica y pagos. Yo vivo en Dubái todo el año y me encargo de lo presencial: revisión de la vivienda, entrega de llaves, amueblado y alquiler. Hay vuelos directos desde Madrid y Barcelona, y la diferencia horaria es de solo 2–3 horas. Los españoles no necesitan visado previo para entrar en Emiratos como turistas.
+Todo se puede hacer desde España: elección, reserva, firma electrónica y pagos. Vivimos en Dubái todo el año y nos encargamos de lo presencial: revisión de la vivienda, entrega de llaves, amueblado y alquiler. Hay vuelos directos desde Madrid y Barcelona, y la diferencia horaria es de solo 2–3 horas. Los españoles no necesitan visado previo para entrar en Emiratos como turistas.
 
 ## Golden Visa para españoles
 
@@ -94,7 +94,7 @@ Consultoría gratuita
 
 En 20 minutos vemos tu presupuesto, tu objetivo y qué zonas encajan contigo. Sin compromiso.
 
-[Escríbeme por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
+[Escríbenos por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
 
 Información general orientativa, no asesoramiento fiscal ni legal. Las tasas y normas cambian: confirma siempre las cifras vigentes antes de comprar.
 

@@ -1,18 +1,18 @@
 ---
-title: Invertir en Dubái con un consultor español · Pascual Vidal
+title: Invertir en Dubái con consultores españoles · Pascual Vidal
 url: https://tuinversionendubai.com/
 lang: es
-description: Invierte en Dubái con Pascual Vidal, consultor español (RERA #97799). Te acompaño antes, durante y después de la compra: alquiler, reventa y Golden Visa.
+description: Invierte en Dubái con Pascual Vidal, consultor español (RERA #97799). Te acompañamos antes, durante y después de la compra: alquiler, reventa y Golden Visa.
 ---
 
-# Consultor inmobiliario español en Dubái · RERA Tu inversión en *Dubái*
+# Consultores inmobiliarios españoles en Dubái · RERA Tu inversión en *Dubái*
 
 con **asesores que hablan tu idioma**
 
 Te asesoramos como consultores, no como comerciales. Elegimos juntos la propiedad adecuada y, una vez eres propietario, estamos ahí para siempre.
 
 [Agenda tu consultoría gratuita](https://tuinversionendubai.com/#contacto)
-[Escríbeme por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
+[Escríbenos por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
 
 - **+90**operaciones gestionadas en Dubái
 - **360°**La compra del activo solo es el inicio de una larga relación
@@ -22,7 +22,7 @@ Te asesoramos como consultores, no como comerciales. Elegimos juntos la propieda
 
 Sobre nosotros
 
-## Tras tres años en el mercado, siempre he visto *el mismo problema.*
+## Tras tres años en el mercado, siempre hemos visto *el mismo problema.*
 
 01
 
@@ -175,9 +175,9 @@ En Al Marjan Island no para de subir el precio: cada vez estamos más cerca de l
 
 En YouTube
 
-## Conóceme *antes* de hablar conmigo.
+## Conócenos *antes* de hablar con nosotros.
 
-Explico el mercado de Dubái sin filtros: zonas, números, errores comunes y cómo trabajo.
+Explicamos el mercado de Dubái sin filtros: zonas, números, errores comunes y cómo trabajamos.
 
 [Ver todos los vídeos en el canal](https://www.youtube.com/@pascual.dubairealestate)
 
@@ -211,7 +211,7 @@ Depende de la zona y del tipo de propiedad: hay estudios en zonas en crecimiento
 
 ¿Puedo comprar sin viajar a Dubái?
 
-Sí. Todo el proceso se puede hacer en remoto: selección de la propiedad, reserva, firma y pagos. No necesitas residir en Dubái ni tener visado para comprar. Yo vivo aquí los 12 meses del año y te represento en todo lo que requiera estar presente.
+Sí. Todo el proceso se puede hacer en remoto: selección de la propiedad, reserva, firma y pagos. No necesitas residir en Dubái ni tener visado para comprar. Vivimos aquí los 12 meses del año y te representamos en todo lo que requiera estar presente.
 
 ¿Puedo obtener ingresos por alquiler vacacional?
 
@@ -227,13 +227,13 @@ Sí. Invirtiendo en propiedad a partir de 2 millones de AED puedes solicitar la 
 
 ¿Más preguntas?
 
-[Pregúntame por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
+[Pregúntanos por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
 
 Boletín semanal · Gratis
 
 ## Dubái y Oriente Medio, *cada lunes* en tu correo.
 
-Selecciono y resumo las noticias del sector inmobiliario de la semana, con enlace a la fuente periodística original y mi lectura como inversor. Cinco minutos, sin ruido.
+Seleccionamos y resumimos las noticias del sector inmobiliario de la semana, con enlace a la fuente periodística original y nuestra lectura como inversores. Cinco minutos, sin ruido.
 
 Fuentes que seguimos
 
@@ -262,15 +262,15 @@ PV
 4. Oriente Medio
 
    Contexto regional: economía, turismo y capital que llega al Golfo.
-5. Mi lectura
+5. Nuestra lectura
 
-   Qué haría yo esta semana como inversor.
+   Qué haríamos nosotros esta semana como inversores.
 
 Consultoría gratuita
 
 ## Hablemos de *tu inversión.*
 
-Cuéntame tu objetivo y tu presupuesto. En 20 minutos te digo con sinceridad si Dubái tiene sentido para ti y por dónde empezaría.
+Cuéntanos tu objetivo y tu presupuesto. En 20 minutos te decimos con sinceridad si Dubái tiene sentido para ti y por dónde empezaríamos.
 
 - Análisis de tu perfil y objetivo
 - Zonas y tipologías que encajan

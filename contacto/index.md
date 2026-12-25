@@ -7,7 +7,7 @@ description: Contacta con Pascual Vidal, consultor inmobiliario español en Dub�
 
 # Contacto
 
-Hablemos de tu inversión en Dubái. Respondo personalmente, en español, en menos de 24 horas.
+Hablemos de tu inversión en Dubái. Te respondemos personalmente, en español, en menos de 24 horas.
 
 ## Datos de contacto
 
@@ -18,13 +18,13 @@ Hablemos de tu inversión en Dubái. Respondo personalmente, en español, en men
 - **YouTube:** [@pascual.dubairealestate](https://www.youtube.com/@pascual.dubairealestate)
 - **Idiomas:** español e inglés
 
-¿Quieres saber más sobre mí antes de escribir? Lee [quién es Pascual Vidal](https://tuinversionendubai.com/sobre-pascual-vidal/).
+¿Quieres saber más sobre nosotros antes de escribir? Lee [quién es Pascual Vidal](https://tuinversionendubai.com/sobre-pascual-vidal/).
 
 Consultoría gratuita
 
 ## Hablemos de *tu inversión.*
 
-Cuéntame tu objetivo y tu presupuesto. En 20 minutos te digo con sinceridad si Dubái tiene sentido para ti y por dónde empezaría.
+Cuéntanos tu objetivo y tu presupuesto. En 20 minutos te decimos con sinceridad si Dubái tiene sentido para ti y por dónde empezaríamos.
 
 - Análisis de tu perfil y objetivo
 - Zonas y tipologías que encajan

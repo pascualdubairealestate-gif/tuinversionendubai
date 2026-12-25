@@ -9,7 +9,7 @@ Guía para inversores · Actualizado el 13 de noviembre de 2026
 
 # Invertir en Dubái *desde México*
 
-Cada vez más mexicanos compran en Dubái para cobrar rentas en una moneda ligada al dólar. Te explico cuánto cuesta en pesos, cómo se envía el dinero, qué declaras en México y cómo se compra a distancia.
+Cada vez más mexicanos compran en Dubái para cobrar rentas en una moneda ligada al dólar. Te explicamos cuánto cuesta en pesos, cómo se envía el dinero, qué declaras en México y cómo se compra a distancia.
 
 [**Pascual Vidal**](https://tuinversionendubai.com/sobre-pascual-vidal/)Consultor inmobiliario en Dubái · RERA #97799 · 13 de noviembre de 2026
 
@@ -69,7 +69,7 @@ México y Emiratos firmaron un convenio para evitar la doble imposición. Cómo 
 
 ## Comprar sin viajar
 
-Todo el proceso se puede hacer en remoto: elección de la propiedad, reserva, firma electrónica del contrato y pagos. Yo vivo en Dubái todo el año y me ocupo de lo que requiere estar presente, incluida la entrega de llaves. Si quieres venir a verlo, consulta los requisitos de entrada vigentes para tu pasaporte.
+Todo el proceso se puede hacer en remoto: elección de la propiedad, reserva, firma electrónica del contrato y pagos. Vivimos en Dubái todo el año y nos ocupamos de lo que requiere estar presente, incluida la entrega de llaves. Si quieres venir a verlo, consulta los requisitos de entrada vigentes para tu pasaporte.
 
 ## Golden Visa para mexicanos
 
@@ -95,7 +95,7 @@ Consultoría gratuita
 
 En 20 minutos vemos tu presupuesto, tu objetivo y qué zonas encajan contigo. Sin compromiso.
 
-[Escríbeme por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
+[Escríbenos por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
 
 Información general orientativa, no asesoramiento fiscal ni legal. Las tasas y normas cambian: confirma siempre las cifras vigentes antes de comprar.
 

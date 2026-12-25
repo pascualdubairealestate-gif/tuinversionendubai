@@ -9,7 +9,7 @@ Guía para inversores · Actualizado el 15 de noviembre de 2026
 
 # Invertir en Dubái *desde Argentina*
 
-Para un argentino, Dubái es una forma de tener patrimonio y rentas en una moneda ligada al dólar, en un mercado con seguridad jurídica. Te explico precios, cómo se envía el dinero, qué declaras en Argentina y cómo se compra sin viajar.
+Para un argentino, Dubái es una forma de tener patrimonio y rentas en una moneda ligada al dólar, en un mercado con seguridad jurídica. Te explicamos precios, cómo se envía el dinero, qué declaras en Argentina y cómo se compra sin viajar.
 
 [**Pascual Vidal**](https://tuinversionendubai.com/sobre-pascual-vidal/)Consultor inmobiliario en Dubái · RERA #97799 · 15 de noviembre de 2026
 
@@ -66,7 +66,7 @@ Las alícuotas, mínimos y regímenes cambian a menudo. Revísalo con tu contado
 
 ## Comprar sin viajar
 
-Reserva, contrato y pagos se hacen a distancia con firma electrónica. Yo estoy en Dubái todo el año y me ocupo de lo presencial: revisión, entrega de llaves, amueblado y alquiler. Si quieres venir a verlo, consulta antes los requisitos de entrada vigentes para tu pasaporte.
+Reserva, contrato y pagos se hacen a distancia con firma electrónica. Estamos en Dubái todo el año y nos ocupamos de lo presencial: revisión, entrega de llaves, amueblado y alquiler. Si quieres venir a verlo, consulta antes los requisitos de entrada vigentes para tu pasaporte.
 
 ## Golden Visa para argentinos
 
@@ -92,7 +92,7 @@ Consultoría gratuita
 
 En 20 minutos vemos tu presupuesto, tu objetivo y qué zonas encajan contigo. Sin compromiso.
 
-[Escríbeme por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
+[Escríbenos por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
 
 Información general orientativa, no asesoramiento fiscal ni legal. Las tasas y normas cambian: confirma siempre las cifras vigentes antes de comprar.
 

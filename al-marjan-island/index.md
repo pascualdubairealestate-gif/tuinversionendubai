@@ -12,7 +12,7 @@ Al Marjan Island · Ras Al Khaimah · Lanzamiento
 Estudios, 1 y 2 dormitorios en el nuevo downtown de la isla, a 5 minutos del Wynn Resort, que abre en 2027. Pagas la mitad durante la obra y la otra mitad en 3 años después de recibir las llaves.
 
 [Recibe el dossier y los precios](https://tuinversionendubai.com/al-marjan-island/#dossier)
-[Pregúntame por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
+[Pregúntanos por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
 
 **888.000 AED**precio desde (≈ 211.000 €)
 
@@ -82,7 +82,7 @@ Precios
 | **1 dormitorio**288 unidades | **1,30 M AED**≈ 310.000 € | 62–78 m²666–837 pies² |
 | **2 dormitorios**56 unidadesSupera el mínimo de la Golden Visa | **2,085 M AED**≈ 496.000 € | 95–100 m²1.028–1.082 pies² |
 
-También hay una colección Sky de 3 dormitorios y townhouses: pregúntame por ellas. Precios y disponibilidad orientativos según el promotor; euros aproximados (1 € ≈ 4,2 AED). La Golden Visa está sujeta a los requisitos vigentes.
+También hay una colección Sky de 3 dormitorios y townhouses: pregúntanos por ellas. Precios y disponibilidad orientativos según el promotor; euros aproximados (1 € ≈ 4,2 AED). La Golden Visa está sujeta a los requisitos vigentes.
 
 ## Plan de pagos *50 / 50*
 
@@ -139,7 +139,7 @@ Lanzamiento
 
 ## Recibe el dossier *y los precios*
 
-Estamos en fase de lanzamiento. La primera torre ya se ha lanzado y está vendida al completo, pero estamos consiguiendo asignar las unidades que quedan libres por cancelación. Para la segunda torre puedes reservar tu prioridad con una expresión de interés (EOI) de 30.000 AED para estudios, 1 y 2 dormitorios. Te envío:
+Estamos en fase de lanzamiento. La primera torre ya se ha lanzado y está vendida al completo, pero estamos consiguiendo asignar las unidades que quedan libres por cancelación. Para la segunda torre puedes reservar tu prioridad con una expresión de interés (EOI) de 30.000 AED para estudios, 1 y 2 dormitorios. Te enviamos:
 
 - Disponibilidad y precios actualizados por planta
 - Planos de cada tipología

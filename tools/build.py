@@ -128,7 +128,7 @@ def article(slug, title, h1, desc, lead, image, alt, sections, faqs, related, da
         for q, a in faqs)
     rel = "".join(f'<a class="related-card" href="/blog/{s}/"><small>Artículo</small><b>{H.escape(t)}</b><span>Leer →</span></a>' for s, t in related)
     path = f"/blog/{slug}/"
-    wa_text = H.escape(wa_msg or ("Hola Pascual, he leído tu artículo «" + re.sub("<[^>]+>", "", h1) + "» y quiero consultarte mi caso."))
+    wa_text = H.escape(wa_msg or ("Hola, he leído vuestro artículo «" + re.sub("<[^>]+>", "", h1) + "» y quiero consultaros mi caso."))
     body = f"""    <article class="article">
       <header class="article-head container">
         <nav class="crumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><a href="/blog/">Blog</a></nav>
@@ -150,7 +150,7 @@ def article(slug, title, h1, desc, lead, image, alt, sections, faqs, related, da
           <p>En 20 minutos vemos tu presupuesto, tu objetivo y qué zonas encajan contigo. Sin compromiso.</p>
         </div>
         <div class="article-cta-actions">
-          <a class="btn btn-wa" data-wa data-wa-msg="{wa_text}" href="{WA_LINK}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span>Escríbeme por WhatsApp</span></a>
+          <a class="btn btn-wa" data-wa data-wa-msg="{wa_text}" href="{WA_LINK}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span>Escríbenos por WhatsApp</span></a>
           <button class="btn btn-dark" type="button" data-open-guide>Descargar la guía gratis</button>
         </div>
       </div>
@@ -301,7 +301,7 @@ pages["impuestos-invertir-dubai-espanol"] = article(
     "Impuestos al invertir en Dubái siendo español",
     "Impuestos al invertir en Dubái <em>siendo español</em>",
     "Qué impuestos pagas en Emiratos y qué tienes que declarar en España si compras un piso en Dubái: alquiler, venta, IRPF, modelo 720 y convenio de doble imposición.",
-    "«En Dubái no se pagan impuestos» es verdad solo a medias. Emiratos apenas grava la propiedad, pero si eres residente fiscal en España, Hacienda sí quiere saber de tu piso. Te explico qué pagas en cada país.",
+    "«En Dubái no se pagan impuestos» es verdad solo a medias. Emiratos apenas grava la propiedad, pero si eres residente fiscal en España, Hacienda sí quiere saber de tu piso. Te explicamos qué pagas en cada país.",
     "/assets/img/pascual-consultoria.webp", "Pascual Vidal en una consultoría con inversores",
     [
         ("emiratos", "Qué pagas en Emiratos",
@@ -323,7 +323,7 @@ pages["impuestos-invertir-dubai-espanol"] = article(
         ("residencia", "¿Y si me voy a vivir a Dubái?",
          p("Si trasladas tu residencia fiscal a Emiratos, dejas de tributar en España por tu renta mundial. No basta con tener la Golden Visa: Hacienda mira dónde vives realmente, dónde está tu familia y dónde están tus intereses económicos.",
            "Además, cambiar de residencia tiene sus propias reglas y su papeleo. Si es tu plan, prepáralo con tiempo y con un asesor.")),
-        ("consejos", "Mis consejos prácticos",
+        ("consejos", "Nuestros consejos prácticos",
          ul("Guarda todos los justificantes: contrato, pagos al promotor, recibos del DLD y facturas de gastos. Te servirán para la declaración y para calcular la plusvalía al vender.",
             "Lleva el alquiler por una cuenta separada: facilita mucho el IRPF.",
             "Antes de comprar, decide si lo haces a tu nombre, a medias con tu pareja o con una empresa. Cambia la fiscalidad.",
@@ -343,7 +343,7 @@ pages["golden-visa-dubai-inversion-inmobiliaria"] = article(
     "Golden Visa de Dubái por inversión inmobiliaria: requisitos",
     "Golden Visa de Dubái por inversión inmobiliaria: <em>requisitos</em>",
     "Requisitos para conseguir la Golden Visa de 10 años en Dubái comprando una propiedad: inversión mínima de 2 millones de AED, obra nueva, hipoteca, familia y pasos del trámite.",
-    "La Golden Visa te da 10 años de residencia en Emiratos, renovables, para ti y tu familia. Y se puede conseguir comprando una propiedad. Te explico los requisitos, qué propiedades valen y cómo es el proceso.",
+    "La Golden Visa te da 10 años de residencia en Emiratos, renovables, para ti y tu familia. Y se puede conseguir comprando una propiedad. Te explicamos los requisitos, qué propiedades valen y cómo es el proceso.",
     "/assets/img/pascual-dubai.webp", "Pascual Vidal en Dubái",
     [
         ("que-es", "Qué es la Golden Visa",
@@ -388,7 +388,7 @@ pages["mexico"] = article(
     "Invertir en Dubái desde México: guía práctica",
     "Invertir en Dubái <em>desde México</em>",
     "Cómo comprar un piso en Dubái siendo mexicano: precios en pesos, cómo enviar el dinero, qué declarar ante el SAT y cómo hacerlo todo sin viajar.",
-    "Cada vez más mexicanos compran en Dubái para cobrar rentas en una moneda ligada al dólar. Te explico cuánto cuesta en pesos, cómo se envía el dinero, qué declaras en México y cómo se compra a distancia.",
+    "Cada vez más mexicanos compran en Dubái para cobrar rentas en una moneda ligada al dólar. Te explicamos cuánto cuesta en pesos, cómo se envía el dinero, qué declaras en México y cómo se compra a distancia.",
     "/assets/img/blog-mexico-emiratos.webp", "Bandera de México junto a la bandera de Emiratos Árabes Unidos",
     [
         ("por-que", "Por qué Dubái atrae a inversores mexicanos",
@@ -420,7 +420,7 @@ pages["mexico"] = article(
             "<strong>Si compras con una empresa en Emiratos:</strong> ojo con el régimen de REFIPRE (regímenes fiscales preferentes) y sus declaraciones informativas.") +
          p("México y Emiratos firmaron un convenio para evitar la doble imposición. Cómo se aplica depende de tu caso: consúltalo con tu contador <strong>antes</strong> de comprar.")),
         ("distancia", "Comprar sin viajar",
-         p("Todo el proceso se puede hacer en remoto: elección de la propiedad, reserva, firma electrónica del contrato y pagos. Yo vivo en Dubái todo el año y me ocupo de lo que requiere estar presente, incluida la entrega de llaves. Si quieres venir a verlo, consulta los requisitos de entrada vigentes para tu pasaporte.")),
+         p("Todo el proceso se puede hacer en remoto: elección de la propiedad, reserva, firma electrónica del contrato y pagos. Vivimos en Dubái todo el año y nos ocupamos de lo que requiere estar presente, incluida la entrega de llaves. Si quieres venir a verlo, consulta los requisitos de entrada vigentes para tu pasaporte.")),
         ("golden-visa", "Golden Visa para mexicanos",
          p("Con una inversión de 2 millones de AED (unos 10 millones de pesos) puedes pedir la residencia de 10 años para ti y tu familia, sin obligación de vivir en Emiratos. Todos los requisitos, en la <a href=\"/blog/golden-visa-dubai-inversion-inmobiliaria/\">guía de la Golden Visa</a>.")),
     ],
@@ -430,7 +430,7 @@ pages["mexico"] = article(
         ("¿Cuál es la forma más barata de mandar dinero de México a Dubái?", "Depende del importe. Compara la comisión y, sobre todo, el tipo de cambio de tu banco con plataformas como Wise o Revolut; enviar en dólares suele simplificarlo."),
     ],
     [("invertir-en-dubai-desde-colombia", "Invertir en Dubái desde Colombia"), ("invertir-en-dubai-desde-espana", "Invertir en Dubái desde España")],
-    date=D2, date_txt=D2_TXT, wa_msg="Hola Pascual, te escribo desde México. Quiero información para invertir en Dubái.",
+    date=D2, date_txt=D2_TXT, wa_msg="Hola, os escribo desde México. Quiero información para invertir en Dubái.",
 )
 
 pages["colombia"] = article(
@@ -438,7 +438,7 @@ pages["colombia"] = article(
     "Invertir en Dubái desde Colombia: guía práctica",
     "Invertir en Dubái <em>desde Colombia</em>",
     "Cómo comprar un piso en Dubái siendo colombiano: precios en pesos colombianos, cómo enviar el dinero por el mercado cambiario, qué declarar ante la DIAN y cómo comprar a distancia.",
-    "Para un inversor colombiano, Dubái es una forma de tener patrimonio en una moneda ligada al dólar, con rentas de alquiler y sin impuesto sobre la renta en Emiratos. Te explico precios, envío del dinero e impuestos en Colombia.",
+    "Para un inversor colombiano, Dubái es una forma de tener patrimonio en una moneda ligada al dólar, con rentas de alquiler y sin impuesto sobre la renta en Emiratos. Te explicamos precios, envío del dinero e impuestos en Colombia.",
     "/assets/img/blog-colombia-emiratos.webp", "Bandera de Colombia junto a la bandera de Emiratos Árabes Unidos",
     [
         ("por-que", "Por qué Dubái atrae a inversores colombianos",
@@ -470,7 +470,7 @@ pages["colombia"] = article(
             "<strong>En Emiratos:</strong> como particular no pagas impuesto sobre la renta ni sobre plusvalías; solo el 4 % del registro al comprar.") +
          p("Colombia y Emiratos firmaron un convenio para evitar la doble imposición. Habla con tu contador <strong>antes</strong> de comprar para hacerlo bien desde el principio.")),
         ("distancia", "Comprar sin viajar",
-         p("La reserva, el contrato y los pagos se hacen a distancia. Yo estoy en Dubái todo el año y me encargo de lo presencial: revisión de la vivienda, entrega de llaves, amueblado y alquiler. Si quieres venir, consulta antes los requisitos de entrada vigentes para tu pasaporte.")),
+         p("La reserva, el contrato y los pagos se hacen a distancia. Estamos en Dubái todo el año y nos encargamos de lo presencial: revisión de la vivienda, entrega de llaves, amueblado y alquiler. Si quieres venir, consulta antes los requisitos de entrada vigentes para tu pasaporte.")),
         ("golden-visa", "Golden Visa para colombianos",
          p("Invirtiendo 2 millones de AED en propiedad puedes solicitar la residencia de 10 años para ti y tu familia. Requisitos y pasos en la <a href=\"/blog/golden-visa-dubai-inversion-inmobiliaria/\">guía de la Golden Visa</a>.")),
     ],
@@ -480,7 +480,7 @@ pages["colombia"] = article(
         ("¿Cómo envío el dinero desde Colombia?", "A través de tu banco, como operación del mercado cambiario con su declaración de cambio, normalmente en dólares a la cuenta escrow del proyecto."),
     ],
     [("invertir-en-dubai-desde-mexico", "Invertir en Dubái desde México"), ("invertir-en-dubai-desde-miami", "Invertir en Dubái desde Miami")],
-    date=D2, date_txt=D2_TXT, wa_msg="Hola Pascual, te escribo desde Colombia. Quiero información para invertir en Dubái.",
+    date=D2, date_txt=D2_TXT, wa_msg="Hola, os escribo desde Colombia. Quiero información para invertir en Dubái.",
 )
 
 pages["miami"] = article(
@@ -488,7 +488,7 @@ pages["miami"] = article(
     "Invertir en Dubái desde Miami y EE. UU.: guía para hispanos",
     "Invertir en Dubái <em>desde Miami</em>",
     "Guía para hispanos en Miami y Estados Unidos que quieren comprar en Dubái: sin riesgo de cambio con el dólar, cómo pagar, qué declarar al IRS y cómo comprar a distancia.",
-    "Si vives en Miami o en cualquier parte de EE. UU., Dubái tiene una ventaja que pocos destinos ofrecen: el dírham va ligado al dólar. Te explico cómo se paga, qué declaras al IRS y por qué tantos inversores latinos de Florida lo están mirando.",
+    "Si vives en Miami o en cualquier parte de EE. UU., Dubái tiene una ventaja que pocos destinos ofrecen: el dírham va ligado al dólar. Te explicamos cómo se paga, qué declaras al IRS y por qué tantos inversores latinos de Florida lo están mirando.",
     "/assets/img/blog-eeuu-emiratos.webp", "Bandera de Estados Unidos junto a la bandera de Emiratos Árabes Unidos",
     [
         ("por-que", "Por qué Dubái encaja con un inversor de Miami",
@@ -519,7 +519,7 @@ pages["miami"] = article(
             "<strong>Sin convenio de doble imposición</strong> entre EE. UU. y Emiratos; como Emiratos no grava al particular, en la práctica tributas en EE. UU.") +
          p("Revísalo con tu CPA o asesor fiscal <strong>antes</strong> de comprar, sobre todo si vas a comprar a través de una LLC.")),
         ("distancia", "Comprar sin viajar",
-         p("Reserva, contrato, pagos y registro se hacen en remoto. Yo estoy en Dubái todo el año y me ocupo de la entrega, la revisión de desperfectos, el amueblado y el alquiler. Hay vuelos directos desde Miami a Dubái si quieres venir a verlo.")),
+         p("Reserva, contrato, pagos y registro se hacen en remoto. Estamos en Dubái todo el año y nos ocupamos de la entrega, la revisión de desperfectos, el amueblado y el alquiler. Hay vuelos directos desde Miami a Dubái si quieres venir a verlo.")),
         ("golden-visa", "Golden Visa",
          p("Con 2 millones de AED (unos 545.000 USD) en propiedad puedes pedir la residencia de 10 años para ti y tu familia, compatible con seguir viviendo en Miami. Requisitos en la <a href=\"/blog/golden-visa-dubai-inversion-inmobiliaria/\">guía de la Golden Visa</a>.")),
     ],
@@ -529,7 +529,7 @@ pages["miami"] = article(
         ("¿Puedo financiar la compra con un banco de EE. UU.?", "Normalmente no para una propiedad en el extranjero. Lo habitual es usar el plan de pagos del promotor en obra nueva."),
     ],
     [("invertir-en-dubai-desde-mexico", "Invertir en Dubái desde México"), ("impuestos-invertir-dubai-espanol", "Impuestos al invertir en Dubái siendo español")],
-    date=D2, date_txt=D2_TXT, wa_msg="Hola Pascual, te escribo desde Miami / EE. UU. Quiero información para invertir en Dubái.",
+    date=D2, date_txt=D2_TXT, wa_msg="Hola, os escribo desde Miami / EE. UU. Quiero información para invertir en Dubái.",
 )
 
 pages["espana"] = article(
@@ -537,7 +537,7 @@ pages["espana"] = article(
     "Invertir en Dubái desde España: guía práctica",
     "Invertir en Dubái <em>desde España</em>",
     "Cómo comprar un piso en Dubái siendo español: precios en euros, cómo enviar el dinero desde tu banco, financiación, qué declarar a Hacienda y cómo comprar sin viajar.",
-    "España es de donde más me escriben para invertir en Dubái. Te explico cuánto cuesta en euros, cómo mandar el dinero, si puedes financiarlo, qué declaras a Hacienda y cómo se compra a 6.000 kilómetros sin perder el control.",
+    "España es de donde más nos escriben para invertir en Dubái. Te explicamos cuánto cuesta en euros, cómo mandar el dinero, si puedes financiarlo, qué declaras a Hacienda y cómo se compra a 6.000 kilómetros sin perder el control.",
     "/assets/img/blog-espana-emiratos.webp", "Bandera de España junto a la bandera de Emiratos Árabes Unidos",
     [
         ("por-que", "Por qué Dubái atrae a inversores españoles",
@@ -567,7 +567,7 @@ pages["espana"] = article(
         ("impuestos", "Qué declaras a Hacienda",
          p("Si sigues siendo residente fiscal en España, el piso de Dubái cuenta en tu IRPF, en el modelo 720 si superas los 50.000 € en el extranjero y, según tu caso, en Patrimonio. Lo tienes explicado paso a paso en <a href=\"/blog/impuestos-invertir-dubai-espanol/\">impuestos al invertir en Dubái siendo español</a>.")),
         ("distancia", "Comprar sin viajar",
-         p("Todo se puede hacer desde España: elección, reserva, firma electrónica y pagos. Yo vivo en Dubái todo el año y me encargo de lo presencial: revisión de la vivienda, entrega de llaves, amueblado y alquiler. Hay vuelos directos desde Madrid y Barcelona, y la diferencia horaria es de solo 2–3 horas. Los españoles no necesitan visado previo para entrar en Emiratos como turistas.")),
+         p("Todo se puede hacer desde España: elección, reserva, firma electrónica y pagos. Vivimos en Dubái todo el año y nos encargamos de lo presencial: revisión de la vivienda, entrega de llaves, amueblado y alquiler. Hay vuelos directos desde Madrid y Barcelona, y la diferencia horaria es de solo 2–3 horas. Los españoles no necesitan visado previo para entrar en Emiratos como turistas.")),
         ("golden-visa", "Golden Visa para españoles",
          p("Con 2 millones de AED (unos 480.000 €) en propiedad puedes pedir la residencia de 10 años para ti y tu familia, sin obligación de vivir allí. Requisitos y pasos en la <a href=\"/blog/golden-visa-dubai-inversion-inmobiliaria/\">guía de la Golden Visa</a>.")),
     ],
@@ -577,7 +577,7 @@ pages["espana"] = article(
         ("¿Un banco español me da hipoteca para Dubái?", "Normalmente no. Lo habitual es el plan de pagos del promotor o una hipoteca de un banco de Emiratos, que financia a no residentes hasta el 50–60 %."),
     ],
     [("impuestos-invertir-dubai-espanol", "Impuestos al invertir en Dubái siendo español"), ("invertir-en-dubai-desde-mexico", "Invertir en Dubái desde México")],
-    date=D2, date_txt=D2_TXT, wa_msg="Hola Pascual, te escribo desde España. Quiero información para invertir en Dubái.",
+    date=D2, date_txt=D2_TXT, wa_msg="Hola, os escribo desde España. Quiero información para invertir en Dubái.",
 )
 
 
@@ -622,7 +622,7 @@ pages["rentabilidad"] = article(
     "Rentabilidad del alquiler en Dubái en 2026: cifras reales",
     "Rentabilidad del alquiler en Dubái: <em>cifras reales</em>",
     "Cuánto rinde de verdad un piso en Dubái: rentabilidad bruta y neta por tipo de vivienda y zona, alquiler anual frente a vacacional y por qué desconfiar del «hasta 20 %».",
-    "Seguro que has visto anuncios de «rentabilidades de hasta el 20 %» en Dubái. Te explico qué cifras da hoy el mercado, cómo pasar de rentabilidad bruta a neta y qué tipo de propiedad rinde más.",
+    "Seguro que has visto anuncios de «rentabilidades de hasta el 20 %» en Dubái. Te explicamos qué cifras da hoy el mercado, cómo pasar de rentabilidad bruta a neta y qué tipo de propiedad rinde más.",
     "/assets/img/video-airbnb.webp", "Apartamento amueblado en Dubái preparado para alquiler vacacional",
     [
         ("media", "Cuánto rinde un piso en Dubái hoy",
@@ -639,7 +639,7 @@ pages["rentabilidad"] = article(
          ul("<strong>Revalorización de obra nueva:</strong> lo que ha subido el precio entre que reservaste y la entrega. Es real en un mercado alcista, pero no está garantizado y no es un ingreso anual.",
             "<strong>Rentabilidad sobre lo pagado, no sobre el precio:</strong> si solo has pagado el 20 % y el piso se revaloriza un 4 %, sobre tu dinero eso es un 20 %. El riesgo crece en la misma proporción.",
             "<strong>Ingresos brutos de alquiler vacacional</strong> en temporada alta, sin restar gestión, limpieza, suministros ni las semanas vacías.") +
-         note("Mi regla: si alguien te promete una rentabilidad, pídele que te la desglose en <strong>alquiler neto</strong> y <strong>revalorización estimada</strong> por separado. Si no puede, no es una cifra, es publicidad.")),
+         note("Nuestra regla: si alguien te promete una rentabilidad, pídele que te la desglose en <strong>alquiler neto</strong> y <strong>revalorización estimada</strong> por separado. Si no puede, no es una cifra, es publicidad.")),
         ("neta", "De rentabilidad bruta a neta",
          p("La rentabilidad bruta es el alquiler anual dividido entre el precio. Para saber lo que de verdad te queda hay que restar:") +
          ul("<strong>Cuota de comunidad</strong> (<em>service charge</em>): se paga por pie cuadrado y varía mucho de un edificio a otro.",
@@ -647,7 +647,7 @@ pages["rentabilidad"] = article(
             "<strong>Meses vacíos</strong> entre inquilinos o semanas sin reservas.",
             "<strong>Mantenimiento</strong> y, en vacacional, limpieza, suministros, internet y la licencia de <em>holiday home</em>.",
             "<strong>Los gastos de compra</strong> (sobre todo el 4 % del DLD) si quieres calcular la rentabilidad sobre lo que de verdad has invertido.") +
-         p("En la práctica, la neta suele quedar entre 1 y 2,5 puntos por debajo de la bruta. Un apartamento con un 7 % bruto puede dejarte un 5 % neto, que sigue siendo muy buena cifra en un activo en moneda ligada al dólar. Te explico todos los gastos en <a href=\"/blog/cuanto-cuesta-comprar-piso-dubai/\">cuánto cuesta comprar un piso en Dubái</a>.")),
+         p("En la práctica, la neta suele quedar entre 1 y 2,5 puntos por debajo de la bruta. Un apartamento con un 7 % bruto puede dejarte un 5 % neto, que sigue siendo muy buena cifra en un activo en moneda ligada al dólar. Te explicamos todos los gastos en <a href=\"/blog/cuanto-cuesta-comprar-piso-dubai/\">cuánto cuesta comprar un piso en Dubái</a>.")),
         ("anual-vacacional", "Alquiler anual o vacacional",
          table(["", "Alquiler anual", "Alquiler vacacional"], [
              ["Ingresos", "Estables, normalmente cobrados en 1 a 4 cheques al año", "Más altos en bruto, variables según temporada"],
@@ -669,7 +669,7 @@ pages["rentabilidad"] = article(
         ("¿Qué rinde más, alquiler anual o vacacional?", "El vacacional suele dar más ingresos brutos en zonas turísticas, pero con más gastos y gestión. En zonas residenciales, el anual suele ganar en neto."),
     ],
     [("mejores-zonas-invertir-dubai", "Las mejores zonas para invertir en Dubái"), ("cuanto-cuesta-comprar-piso-dubai", "Cuánto cuesta comprar un piso en Dubái")],
-    date=D3, date_txt=D3_TXT, wa_msg="Hola Pascual, he leído tu artículo sobre la rentabilidad del alquiler en Dubái. ¿Me haces los números de una propiedad?",
+    date=D3, date_txt=D3_TXT, wa_msg="Hola, he leído vuestro artículo sobre la rentabilidad del alquiler en Dubái. ¿Me hacéis los números de una propiedad?",
 )
 
 pages["sobre-plano"] = article(
@@ -677,7 +677,7 @@ pages["sobre-plano"] = article(
     "Comprar sobre plano en Dubái: cómo funciona y qué riesgos tiene",
     "Comprar sobre plano en Dubái: <em>guía completa</em>",
     "Cómo funciona comprar una propiedad sobre plano (off-plan) en Dubái: planes de pago, cuenta escrow, registro Oqood, gastos, riesgos reales y cómo elegir promotor.",
-    "La mayoría de mis clientes compran sobre plano: entras con un 10–20 % y pagas el resto mientras se construye. Te explico cómo funciona paso a paso, qué te protege y en qué fijarte para no equivocarte de proyecto.",
+    "La mayoría de nuestros clientes compran sobre plano: entras con un 10–20 % y pagas el resto mientras se construye. Te explicamos cómo funciona paso a paso, qué te protege y en qué fijarte para no equivocarte de proyecto.",
     "/assets/img/proyecto-dubai-islands.webp", "Proyecto de obra nueva en Dubai Islands frente al mar",
     [
         ("que-es", "Qué es comprar sobre plano",
@@ -722,10 +722,10 @@ pages["sobre-plano"] = article(
         ("¿Es seguro comprar sobre plano en Dubái?", "Es un sistema regulado: el proyecto debe estar registrado, tus pagos van a una cuenta escrow y la compra se inscribe en el Dubai Land Department. El riesgo principal es el retraso o elegir un mal promotor, que se reduce revisando bien antes de reservar."),
         ("¿Cuánto necesito para comprar sobre plano?", "Normalmente una entrada del 10–20 % del precio más el 4 % del DLD y las tasas de registro. El resto se paga por fases."),
         ("¿Puedo vender antes de que entreguen el piso?", "Sí, traspasando el contrato, pero muchos promotores exigen haber pagado un porcentaje mínimo (a menudo en torno al 30–40 %) y cobran una tasa por el traspaso."),
-        ("¿Puedo comprar sobre plano sin viajar?", "Sí. Reserva, contrato y pagos se hacen en remoto. Yo me encargo de lo presencial, incluida la revisión y la entrega de llaves."),
+        ("¿Puedo comprar sobre plano sin viajar?", "Sí. Reserva, contrato y pagos se hacen en remoto. Nosotros nos encargamos de lo presencial, incluida la revisión y la entrega de llaves."),
     ],
     [("rentabilidad-alquiler-dubai", "Rentabilidad del alquiler en Dubái"), ("golden-visa-dubai-inversion-inmobiliaria", "Golden Visa de Dubái por inversión")],
-    date=D3, date_txt=D3_TXT, wa_msg="Hola Pascual, he leído tu guía sobre comprar sobre plano en Dubái y quiero ver proyectos.",
+    date=D3, date_txt=D3_TXT, wa_msg="Hola, he leído vuestra guía sobre comprar sobre plano en Dubái y quiero ver proyectos.",
 )
 
 pages["zonas"] = article(
@@ -733,7 +733,7 @@ pages["zonas"] = article(
     "Las mejores zonas para invertir en Dubái en 2026",
     "Las mejores zonas para invertir <em>en Dubái</em>",
     "Qué zonas de Dubái convienen según tu objetivo: rentabilidad por alquiler (JVC, Sports City), equilibrio (Business Bay, Marina), prime (Downtown) y crecimiento (Dubai South, Dubai Islands).",
-    "La pregunta que más me hacen es «¿dónde compro?». La respuesta depende de lo que busques: renta mensual, revalorización o un piso para disfrutar. Te comparo las zonas que más recomiendo, con datos de rentabilidad.",
+    "La pregunta que más nos hacen es «¿dónde compro?». La respuesta depende de lo que busques: renta mensual, revalorización o un piso para disfrutar. Te comparamos las zonas que más recomendamos, con datos de rentabilidad.",
     "/assets/img/pascual-dubai.webp", "Pascual Vidal en Dubái con el skyline de la ciudad al fondo",
     [
         ("objetivo", "Primero, tu objetivo",
@@ -760,7 +760,7 @@ pages["zonas"] = article(
         ("crecimiento", "Crecimiento: Dubai South, Expo City y Dubai Islands",
          p("Son zonas para comprar sobre plano pensando en el medio plazo. <strong>Dubai South y Expo City</strong> crecen alrededor del aeropuerto Al Maktoum, que está previsto que sea el principal de Dubái. <strong>Dubai Islands</strong> es un frente marítimo nuevo con playas y hoteles. Hay más potencial de revalorización y también más incertidumbre. Cómo funciona comprar en construcción: <a href=\"/blog/comprar-sobre-plano-dubai/\">guía de compra sobre plano</a>.")),
         ("fuera", "¿Y fuera de Dubái?",
-         p("Abu Dabi (Yas y Saadiyat) y Ras Al Khaimah ofrecen precios de entrada más bajos y sus propios motores de crecimiento. Te explico el caso de Al Marjan en <a href=\"/blog/invertir-ras-al-khaimah-al-marjan/\">invertir en Ras Al Khaimah</a>.")),
+         p("Abu Dabi (Yas y Saadiyat) y Ras Al Khaimah ofrecen precios de entrada más bajos y sus propios motores de crecimiento. Te explicamos el caso de Al Marjan en <a href=\"/blog/invertir-ras-al-khaimah-al-marjan/\">invertir en Ras Al Khaimah</a>.")),
     ],
     [
         ("¿Cuál es la mejor zona para invertir en Dubái?", "Depende del objetivo. Para rentabilidad, zonas de precio medio como JVC o Dubai Sports City; para equilibrio, Business Bay o Dubai Marina; para liquidez, Downtown; para crecimiento, Dubai South o Dubai Islands."),
@@ -768,7 +768,7 @@ pages["zonas"] = article(
         ("¿Dónde comprar para alquiler vacacional en Dubái?", "En zonas turísticas como Dubai Marina, Downtown, Business Bay o Palm Jumeirah, con una buena gestión y la licencia de holiday home."),
     ],
     [("rentabilidad-alquiler-dubai", "Rentabilidad del alquiler en Dubái"), ("comprar-sobre-plano-dubai", "Comprar sobre plano en Dubái")],
-    date=D3, date_txt=D3_TXT, wa_msg="Hola Pascual, he leído tu artículo sobre las mejores zonas de Dubái. ¿Qué zona me recomiendas para mi caso?",
+    date=D3, date_txt=D3_TXT, wa_msg="Hola, he leído vuestro artículo sobre las mejores zonas de Dubái. ¿Qué zona me recomendáis para mi caso?",
 )
 
 pages["rak"] = article(
@@ -776,7 +776,7 @@ pages["rak"] = article(
     "Invertir en Ras Al Khaimah y Al Marjan Island: guía 2026",
     "Invertir en Ras Al Khaimah <em>y Al Marjan Island</em>",
     "Por qué los inversores miran Ras Al Khaimah y Al Marjan Island: el resort Wynn (apertura en 2027), precios frente a Dubái, compra en plena propiedad, riesgos y Golden Visa.",
-    "Ras Al Khaimah es el emirato del que más me preguntan después de Dubái, sobre todo por Al Marjan Island y el resort de Wynn. Te explico qué está pasando allí, cuánto cuesta y qué riesgos tiene.",
+    "Ras Al Khaimah es el emirato del que más nos preguntan después de Dubái, sobre todo por Al Marjan Island y el resort de Wynn. Te explicamos qué está pasando allí, cuánto cuesta y qué riesgos tiene.",
     "/assets/img/emirato-ras-al-khaimah-wynn.webp", "Al Marjan Island en Ras Al Khaimah con el resort Wynn en construcción",
     [
         ("donde", "Dónde está y por qué interesa",
@@ -785,13 +785,13 @@ pages["rak"] = article(
          p("Wynn Resorts está construyendo en Al Marjan Island el primer resort integrado con casino de Emiratos, con más de 1.500 habitaciones, teatro, puerto deportivo y playa privada. En octubre de 2024 obtuvo la primera licencia de juego comercial del país. Tras un retraso por la situación regional, Wynn ha confirmado la <strong>apertura en septiembre de 2027</strong> y ha elevado el presupuesto a unos 5.700 millones de dólares.") +
          p("Para el inversor, eso significa más turismo internacional, más empleo y más demanda de alojamiento alrededor de la isla. Ras Al Khaimah tuvo su mejor primer semestre de visitantes en 2026, con más de 670.000.")),
         ("precios", "Precios frente a Dubái",
-         p("El precio por metro cuadrado en Al Marjan sigue por debajo del de las zonas prime de Dubái frente al mar, como Dubai Marina o Palm Jumeirah. La mayoría de la oferta es <strong>obra nueva con planes de pago</strong>, con entradas del 10–20 % como en Dubái. Cada proyecto tiene sus cifras: te las preparo con la disponibilidad real del momento.")),
+         p("El precio por metro cuadrado en Al Marjan sigue por debajo del de las zonas prime de Dubái frente al mar, como Dubai Marina o Palm Jumeirah. La mayoría de la oferta es <strong>obra nueva con planes de pago</strong>, con entradas del 10–20 % como en Dubái. Cada proyecto tiene sus cifras: te las preparamos con la disponibilidad real del momento.")),
         ("riesgos", "Los riesgos, sin rodeos",
          ul("<strong>Es una apuesta por el futuro:</strong> gran parte del valor depende de que el turismo crezca como se espera tras la apertura del resort.",
             "<strong>Mucha oferta nueva</strong> que se entregará en pocos años: importa la ubicación dentro de la isla y la calidad del promotor.",
             "<strong>Mercado más pequeño y menos líquido</strong> que Dubái: revender puede llevar más tiempo.",
             "<strong>Fechas de entrega:</strong> como en cualquier obra nueva, revisa el historial del promotor y el contrato.") +
-         note("Mi recomendación: RAK como complemento, no como primera y única inversión si tu presupuesto es ajustado. Si ya tienes algo en Dubái o buscas más potencial de revalorización asumiendo más riesgo, encaja muy bien.")),
+         note("Nuestra recomendación: RAK como complemento, no como primera y única inversión si tu presupuesto es ajustado. Si ya tienes algo en Dubái o buscas más potencial de revalorización asumiendo más riesgo, encaja muy bien.")),
         ("compra", "Cómo se compra",
          p("El proceso es muy parecido al de Dubái: reserva, contrato con el promotor, registro y pagos por fases, todo a distancia. Las tasas de registro no son las mismas que las del Dubai Land Department; te las detallo en cada proyecto. Cómo funciona la obra nueva: <a href=\"/blog/comprar-sobre-plano-dubai/\">guía para comprar sobre plano</a>.")),
         ("golden-visa", "Golden Visa",
@@ -803,7 +803,7 @@ pages["rak"] = article(
         ("¿Es mejor invertir en Ras Al Khaimah o en Dubái?", "Dubái es un mercado más grande, consolidado y líquido. Ras Al Khaimah ofrece precios de entrada más bajos y más potencial de revalorización, con más riesgo. Para muchos inversores tiene sentido como complemento."),
     ],
     [("mejores-zonas-invertir-dubai", "Las mejores zonas para invertir en Dubái"), ("comprar-sobre-plano-dubai", "Comprar sobre plano en Dubái")],
-    date=D3, date_txt=D3_TXT, wa_msg="Hola Pascual, he leído tu artículo sobre Ras Al Khaimah y Al Marjan. Quiero ver proyectos.",
+    date=D3, date_txt=D3_TXT, wa_msg="Hola, he leído vuestro artículo sobre Ras Al Khaimah y Al Marjan. Quiero ver proyectos.",
 )
 
 pages["argentina"] = article(
@@ -811,7 +811,7 @@ pages["argentina"] = article(
     "Invertir en Dubái desde Argentina: guía práctica",
     "Invertir en Dubái <em>desde Argentina</em>",
     "Cómo comprar un piso en Dubái siendo argentino: precios en dólares, cómo transferir el dinero, qué declarar en Ganancias y Bienes Personales y cómo comprar a distancia.",
-    "Para un argentino, Dubái es una forma de tener patrimonio y rentas en una moneda ligada al dólar, en un mercado con seguridad jurídica. Te explico precios, cómo se envía el dinero, qué declaras en Argentina y cómo se compra sin viajar.",
+    "Para un argentino, Dubái es una forma de tener patrimonio y rentas en una moneda ligada al dólar, en un mercado con seguridad jurídica. Te explicamos precios, cómo se envía el dinero, qué declaras en Argentina y cómo se compra sin viajar.",
     "/assets/img/pascual-llamada.webp", "Pascual Vidal en una videollamada de consultoría con un inversor",
     [
         ("por-que", "Por qué Dubái atrae a inversores argentinos",
@@ -841,7 +841,7 @@ pages["argentina"] = article(
             "<strong>En Emiratos:</strong> como particular no pagas impuesto sobre la renta ni sobre plusvalías, solo el 4 % del registro al comprar.") +
          p("Las alícuotas, mínimos y regímenes cambian a menudo. Revísalo con tu contador <strong>antes</strong> de comprar.")),
         ("distancia", "Comprar sin viajar",
-         p("Reserva, contrato y pagos se hacen a distancia con firma electrónica. Yo estoy en Dubái todo el año y me ocupo de lo presencial: revisión, entrega de llaves, amueblado y alquiler. Si quieres venir a verlo, consulta antes los requisitos de entrada vigentes para tu pasaporte.")),
+         p("Reserva, contrato y pagos se hacen a distancia con firma electrónica. Estamos en Dubái todo el año y nos ocupamos de lo presencial: revisión, entrega de llaves, amueblado y alquiler. Si quieres venir a verlo, consulta antes los requisitos de entrada vigentes para tu pasaporte.")),
         ("golden-visa", "Golden Visa para argentinos",
          p("Con 2 millones de AED (unos 545.000 USD) en propiedad puedes pedir la residencia de 10 años para ti y tu familia, sin obligación de vivir en Emiratos. Requisitos en la <a href=\"/blog/golden-visa-dubai-inversion-inmobiliaria/\">guía de la Golden Visa</a>.")),
     ],
@@ -851,7 +851,7 @@ pages["argentina"] = article(
         ("¿Cómo mando el dinero de Argentina a Dubái?", "Normalmente con una transferencia en dólares a la cuenta escrow del proyecto. Antes, confirma con tu banco las normas cambiarias vigentes para transferir al exterior."),
     ],
     [("invertir-en-dubai-desde-miami", "Invertir en Dubái desde Miami"), ("invertir-en-dubai-desde-colombia", "Invertir en Dubái desde Colombia")],
-    date=D3, date_txt=D3_TXT, wa_msg="Hola Pascual, te escribo desde Argentina. Quiero información para invertir en Dubái.",
+    date=D3, date_txt=D3_TXT, wa_msg="Hola, os escribo desde Argentina. Quiero información para invertir en Dubái.",
 )
 
 
@@ -986,32 +986,32 @@ steps_html = "".join(f'<div class="lp-step"><span>0{i}</span><small class="eyebr
 lp_body = f"""    <section class="lp-hero container">
       <p class="eyebrow"><span class="dot"></span>Consultor inmobiliario español en Dubái · RERA #97799</p>
       <h1>Invierte en Dubái con alguien que <em>sigue contigo</em> después de comprar</h1>
-      <p class="article-lead">Hay muchos comerciales y pocos consultores. Te ayudo a elegir la propiedad adecuada con números reales y me ocupo de todo lo que viene después: alquiler, mantenimiento, reventa y Golden Visa. En español.</p>
+      <p class="article-lead">Hay muchos comerciales y pocos consultores. Te ayudamos a elegir la propiedad adecuada con números reales y nos ocupamos de todo lo que viene después: alquiler, mantenimiento, reventa y Golden Visa. En español.</p>
       <div class="lp-trust"><img src="/assets/img/dubai-land-department.webp" alt="Dubai Land Department" width="140" height="34" /><span><b>+90</b> operaciones gestionadas</span><span><b>12 meses</b> al año viviendo en Dubái</span><span><b>0 %</b> impuesto sobre la renta personal en EAU</span></div>
     </section>
 {contact}
-    <section class="lp-block container"><h2>Cómo trabajo contigo</h2><div class="lp-steps">{steps_html}</div></section>
+    <section class="lp-block container"><h2>Cómo trabajamos contigo</h2><div class="lp-steps">{steps_html}</div></section>
     <section class="lp-block container"><h2>Preguntas frecuentes</h2><div class="article-faq">{lp_faq_html}</div></section>"""
 lp_ld = {"@context": "https://schema.org", "@type": "WebPage", "name": "Consultoría gratuita para invertir en Dubái", "url": SITE + "/consultoria/", "inLanguage": "es"}
 lp_doc = page("/consultoria/", "Consultoría gratuita para invertir en Dubái · Pascual Vidal",
-              "Reserva una llamada gratuita de 20 minutos con un consultor inmobiliario español en Dubái. Te acompaño antes, durante y después de la compra.",
+              "Reserva una llamada gratuita de 20 minutos con consultores inmobiliarios españoles en Dubái. Te acompañamos antes, durante y después de la compra.",
               lp_body, lp_ld, og_type="website", body_attrs=" data-no-guide-popup")
 pages["_consultoria"] = ("/consultoria/", lp_doc.replace('<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />', '<meta name="robots" content="noindex, follow" />', 1))
 
 
 # ---------------------------------------------------------------- página de autor (E-E-A-T: quién está detrás de los contenidos)
 ABOUT_FACTS = [
-    ("Quién soy", p(
-        "Soy <strong>Pascual Vidal</strong>, consultor inmobiliario español afincado en Dubái. Llevo tres años en el mercado inmobiliario de Emiratos y vivo aquí los 12 meses del año.",
-        "Estoy registrado como agente en <strong>RERA</strong> (Real Estate Regulatory Agency, el regulador del Dubai Land Department) con el número <strong>97799</strong>. He gestionado más de <strong>90 operaciones</strong> en Dubái.")),
-    ("A quién ayudo", p(
+    ("Quién es", p(
+        "<strong>Pascual Vidal</strong> es consultor inmobiliario español afincado en Dubái. Lleva tres años en el mercado inmobiliario de Emiratos, vive aquí los 12 meses del año y trabaja con un equipo de asesores que hablan tu idioma.",
+        "Está registrado como agente en <strong>RERA</strong> (Real Estate Regulatory Agency, el regulador del Dubai Land Department) con el número <strong>97799</strong>. Junto a su equipo ha gestionado más de <strong>90 operaciones</strong> en Dubái.")),
+    ("A quién ayudamos", p(
         "A inversores hispanohablantes —de España, México, Colombia, Argentina, Chile, Perú y Estados Unidos— que quieren comprar una propiedad en Dubái, Abu Dabi o Ras Al Khaimah, sobre todo de obra nueva, y que no quieren quedarse solos una vez firmada la compra.")),
-    ("Cómo trabajo", ul(
-        "<strong>Consultor, no comercial:</strong> antes de recomendarte una propiedad analizamos tu objetivo y tu presupuesto y hacemos los números reales.",
+    ("Cómo trabajamos", ul(
+        "<strong>Consultores, no comerciales:</strong> antes de recomendarte una propiedad analizamos tu objetivo y tu presupuesto y hacemos los números reales.",
         "<strong>Compra en remoto:</strong> reserva, contratos, pagos y registro en el Dubai Land Department sin que tengas que viajar.",
         "<strong>Después de comprar:</strong> entrega de llaves, amueblado a medida, alquiler vacacional o anual, mantenimiento, reventa y Golden Visa.")),
-    ("Dónde puedes verme", p(
-        'Explico el mercado de Dubái en mi canal de <a href="https://www.youtube.com/@pascual.dubairealestate" rel="me noopener" target="_blank">YouTube</a> y en <a href="https://www.instagram.com/pascual.dubairealestate/" rel="me noopener" target="_blank">Instagram</a>, y por escrito en el <a href="/blog/">blog</a>.')),
+    ("Dónde puedes vernos", p(
+        'Explicamos el mercado de Dubái en el canal de <a href="https://www.youtube.com/@pascual.dubairealestate" rel="me noopener" target="_blank">YouTube</a> y en <a href="https://www.instagram.com/pascual.dubairealestate/" rel="me noopener" target="_blank">Instagram</a>, y por escrito en el <a href="/blog/">blog</a>.')),
 ]
 about_secs = "".join(f'\n      <h2 id="a{i}">{H.escape(t)}</h2>\n{c}' for i, (t, c) in enumerate(ABOUT_FACTS, 1))
 about_posts = "".join(f'<li><a href="/blog/{a["slug"]}/">{H.escape(a["title"])}</a></li>' for a in ARTICLES)
@@ -1020,13 +1020,13 @@ about_body = f"""    <article class="article">
         <nav class="crumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Pascual Vidal</span></nav>
         <p class="eyebrow"><span class="dot"></span>Consultor inmobiliario en Dubái · RERA #97799</p>
         <h1>Pascual Vidal, <em>consultor inmobiliario</em> español en Dubái</h1>
-        <p class="article-lead">Ayudo a hispanohablantes a invertir en propiedades en Dubái y Emiratos, y sigo a su lado después de la compra.</p>
+        <p class="article-lead">Ayuda a hispanohablantes a invertir en propiedades en Dubái y Emiratos, junto a su equipo, y sigue a su lado después de la compra.</p>
       </header>
       <figure class="article-cover container"><img src="/assets/img/pascual-dubai.webp" alt="Pascual Vidal en Dubái" {dims("/assets/img/pascual-dubai.webp")} loading="eager" fetchpriority="high" style="aspect-ratio:16/9;object-position:center 30%" /></figure>
       <div class="article-layout container">
         <aside class="toc"><b>En esta página</b><ol>{"".join(f'<li><a href="#a{i}">{H.escape(t)}</a></li>' for i, (t, _) in enumerate(ABOUT_FACTS, 1))}</ol></aside>
         <div class="prose">{about_secs}
-      <h2 id="articulos">Mis guías</h2>
+      <h2 id="articulos">Nuestras guías</h2>
       <ul>{about_posts}</ul>
       <div class="article-cta">
         <div>
@@ -1035,7 +1035,7 @@ about_body = f"""    <article class="article">
           <p>En 20 minutos vemos tu presupuesto, tu objetivo y qué zonas encajan contigo. Sin compromiso.</p>
         </div>
         <div class="article-cta-actions">
-          <a class="btn btn-wa" data-wa data-wa-msg="Hola Pascual, he leído quién eres en tu web y quiero hablar de mi inversión en Dubái." href="{WA_LINK}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span>Escríbeme por WhatsApp</span></a>
+          <a class="btn btn-wa" data-wa data-wa-msg="Hola, he leído quiénes sois en vuestra web y quiero hablar de mi inversión en Dubái." href="{WA_LINK}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span>Escríbenos por WhatsApp</span></a>
           <a class="btn btn-dark" href="/#contacto">Reservar llamada</a>
         </div>
       </div>
@@ -1062,7 +1062,7 @@ contacto_body = """    <article class="article legal">
       <header class="article-head container">
         <nav class="crumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span>/</span><span>Contacto</span></nav>
         <h1>Contacto</h1>
-        <p class="article-lead">Hablemos de tu inversión en Dubái. Respondo personalmente, en español, en menos de 24 horas.</p>
+        <p class="article-lead">Hablemos de tu inversión en Dubái. Te respondemos personalmente, en español, en menos de 24 horas.</p>
       </header>
       <div class="article-layout container legal-layout">
         <div class="prose">
@@ -1075,7 +1075,7 @@ contacto_body = """    <article class="article legal">
             <li><strong>YouTube:</strong> <a href="https://www.youtube.com/@pascual.dubairealestate" target="_blank" rel="noopener">@pascual.dubairealestate</a></li>
             <li><strong>Idiomas:</strong> español e inglés</li>
           </ul>
-          <p>¿Quieres saber más sobre mí antes de escribir? Lee <a href="/sobre-pascual-vidal/">quién es Pascual Vidal</a>.</p>
+          <p>¿Quieres saber más sobre nosotros antes de escribir? Lee <a href="/sobre-pascual-vidal/">quién es Pascual Vidal</a>.</p>
         </div>
       </div>
     </article>

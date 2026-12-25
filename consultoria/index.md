@@ -2,14 +2,14 @@
 title: Consultoría gratuita para invertir en Dubái · Pascual Vidal
 url: https://tuinversionendubai.com/consultoria/
 lang: es
-description: Reserva una llamada gratuita de 20 minutos con un consultor inmobiliario español en Dubái. Te acompaño antes, durante y después de la compra.
+description: Reserva una llamada gratuita de 20 minutos con consultores inmobiliarios españoles en Dubái. Te acompañamos antes, durante y después de la compra.
 ---
 
 Consultor inmobiliario español en Dubái · RERA #97799
 
 # Invierte en Dubái con alguien que *sigue contigo* después de comprar
 
-Hay muchos comerciales y pocos consultores. Te ayudo a elegir la propiedad adecuada con números reales y me ocupo de todo lo que viene después: alquiler, mantenimiento, reventa y Golden Visa. En español.
+Hay muchos comerciales y pocos consultores. Te ayudamos a elegir la propiedad adecuada con números reales y nos ocupamos de todo lo que viene después: alquiler, mantenimiento, reventa y Golden Visa. En español.
 
 **+90** operaciones gestionadas**12 meses** al año viviendo en Dubái**0 %** impuesto sobre la renta personal en EAU
 
@@ -17,7 +17,7 @@ Consultoría gratuita
 
 ## Hablemos de *tu inversión.*
 
-Cuéntame tu objetivo y tu presupuesto. En 20 minutos te digo con sinceridad si Dubái tiene sentido para ti y por dónde empezaría.
+Cuéntanos tu objetivo y tu presupuesto. En 20 minutos te decimos con sinceridad si Dubái tiene sentido para ti y por dónde empezaríamos.
 
 - Análisis de tu perfil y objetivo
 - Zonas y tipologías que encajan
@@ -26,7 +26,7 @@ Cuéntame tu objetivo y tu presupuesto. En 20 minutos te digo con sinceridad si 
 
 [Prefiero WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
 
-## Cómo trabajo contigo
+## Cómo trabajamos contigo
 
 01Antes
 
@@ -50,7 +50,7 @@ Entrega de llaves, amueblado, alquiler vacacional o anual, mantenimiento, revent
 
 ¿Puedo comprar sin viajar a Dubái?
 
-Sí. Todo el proceso se puede hacer en remoto: selección de la propiedad, reserva, firma y pagos. No necesitas residir en Dubái ni tener visado para comprar. Yo vivo aquí los 12 meses del año y te represento en todo lo que requiera estar presente.
+Sí. Todo el proceso se puede hacer en remoto: selección de la propiedad, reserva, firma y pagos. No necesitas residir en Dubái ni tener visado para comprar. Vivimos aquí los 12 meses del año y te representamos en todo lo que requiera estar presente.
 
 ¿Cuánto dinero necesito para invertir en Dubái?
 

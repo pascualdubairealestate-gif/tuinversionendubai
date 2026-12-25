@@ -9,7 +9,7 @@ Guía para inversores · Actualizado el 13 de noviembre de 2026
 
 # Invertir en Dubái *desde Colombia*
 
-Para un inversor colombiano, Dubái es una forma de tener patrimonio en una moneda ligada al dólar, con rentas de alquiler y sin impuesto sobre la renta en Emiratos. Te explico precios, envío del dinero e impuestos en Colombia.
+Para un inversor colombiano, Dubái es una forma de tener patrimonio en una moneda ligada al dólar, con rentas de alquiler y sin impuesto sobre la renta en Emiratos. Te explicamos precios, envío del dinero e impuestos en Colombia.
 
 [**Pascual Vidal**](https://tuinversionendubai.com/sobre-pascual-vidal/)Consultor inmobiliario en Dubái · RERA #97799 · 13 de noviembre de 2026
 
@@ -69,7 +69,7 @@ Colombia y Emiratos firmaron un convenio para evitar la doble imposición. Habla
 
 ## Comprar sin viajar
 
-La reserva, el contrato y los pagos se hacen a distancia. Yo estoy en Dubái todo el año y me encargo de lo presencial: revisión de la vivienda, entrega de llaves, amueblado y alquiler. Si quieres venir, consulta antes los requisitos de entrada vigentes para tu pasaporte.
+La reserva, el contrato y los pagos se hacen a distancia. Estamos en Dubái todo el año y nos encargamos de lo presencial: revisión de la vivienda, entrega de llaves, amueblado y alquiler. Si quieres venir, consulta antes los requisitos de entrada vigentes para tu pasaporte.
 
 ## Golden Visa para colombianos
 
@@ -95,7 +95,7 @@ Consultoría gratuita
 
 En 20 minutos vemos tu presupuesto, tu objetivo y qué zonas encajan contigo. Sin compromiso.
 
-[Escríbeme por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
+[Escríbenos por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
 
 Información general orientativa, no asesoramiento fiscal ni legal. Las tasas y normas cambian: confirma siempre las cifras vigentes antes de comprar.
 

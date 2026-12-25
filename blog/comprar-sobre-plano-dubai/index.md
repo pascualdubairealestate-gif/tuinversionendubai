@@ -9,7 +9,7 @@ Guía para inversores · Actualizado el 15 de noviembre de 2026
 
 # Comprar sobre plano en Dubái: *guía completa*
 
-La mayoría de mis clientes compran sobre plano: entras con un 10–20 % y pagas el resto mientras se construye. Te explico cómo funciona paso a paso, qué te protege y en qué fijarte para no equivocarte de proyecto.
+La mayoría de nuestros clientes compran sobre plano: entras con un 10–20 % y pagas el resto mientras se construye. Te explicamos cómo funciona paso a paso, qué te protege y en qué fijarte para no equivocarte de proyecto.
 
 [**Pascual Vidal**](https://tuinversionendubai.com/sobre-pascual-vidal/)Consultor inmobiliario en Dubái · RERA #97799 · 15 de noviembre de 2026
 
@@ -98,7 +98,7 @@ Sí, traspasando el contrato, pero muchos promotores exigen haber pagado un porc
 
 ¿Puedo comprar sobre plano sin viajar?
 
-Sí. Reserva, contrato y pagos se hacen en remoto. Yo me encargo de lo presencial, incluida la revisión y la entrega de llaves.
+Sí. Reserva, contrato y pagos se hacen en remoto. Nosotros nos encargamos de lo presencial, incluida la revisión y la entrega de llaves.
 
 Consultoría gratuita
 
@@ -106,7 +106,7 @@ Consultoría gratuita
 
 En 20 minutos vemos tu presupuesto, tu objetivo y qué zonas encajan contigo. Sin compromiso.
 
-[Escríbeme por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
+[Escríbenos por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
 
 Información general orientativa, no asesoramiento fiscal ni legal. Las tasas y normas cambian: confirma siempre las cifras vigentes antes de comprar.
 

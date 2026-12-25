@@ -9,7 +9,7 @@ Guía para inversores · Actualizado el 13 de noviembre de 2026
 
 # Invertir en Dubái *desde Miami*
 
-Si vives en Miami o en cualquier parte de EE. UU., Dubái tiene una ventaja que pocos destinos ofrecen: el dírham va ligado al dólar. Te explico cómo se paga, qué declaras al IRS y por qué tantos inversores latinos de Florida lo están mirando.
+Si vives en Miami o en cualquier parte de EE. UU., Dubái tiene una ventaja que pocos destinos ofrecen: el dírham va ligado al dólar. Te explicamos cómo se paga, qué declaras al IRS y por qué tantos inversores latinos de Florida lo están mirando.
 
 [**Pascual Vidal**](https://tuinversionendubai.com/sobre-pascual-vidal/)Consultor inmobiliario en Dubái · RERA #97799 · 13 de noviembre de 2026
 
@@ -67,7 +67,7 @@ Revísalo con tu CPA o asesor fiscal **antes** de comprar, sobre todo si vas a c
 
 ## Comprar sin viajar
 
-Reserva, contrato, pagos y registro se hacen en remoto. Yo estoy en Dubái todo el año y me ocupo de la entrega, la revisión de desperfectos, el amueblado y el alquiler. Hay vuelos directos desde Miami a Dubái si quieres venir a verlo.
+Reserva, contrato, pagos y registro se hacen en remoto. Estamos en Dubái todo el año y nos ocupamos de la entrega, la revisión de desperfectos, el amueblado y el alquiler. Hay vuelos directos desde Miami a Dubái si quieres venir a verlo.
 
 ## Golden Visa
 
@@ -93,7 +93,7 @@ Consultoría gratuita
 
 En 20 minutos vemos tu presupuesto, tu objetivo y qué zonas encajan contigo. Sin compromiso.
 
-[Escríbeme por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
+[Escríbenos por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
 
 Información general orientativa, no asesoramiento fiscal ni legal. Las tasas y normas cambian: confirma siempre las cifras vigentes antes de comprar.
 

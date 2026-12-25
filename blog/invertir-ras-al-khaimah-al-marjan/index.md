@@ -9,7 +9,7 @@ Guía para inversores · Actualizado el 15 de noviembre de 2026
 
 # Invertir en Ras Al Khaimah *y Al Marjan Island*
 
-Ras Al Khaimah es el emirato del que más me preguntan después de Dubái, sobre todo por Al Marjan Island y el resort de Wynn. Te explico qué está pasando allí, cuánto cuesta y qué riesgos tiene.
+Ras Al Khaimah es el emirato del que más nos preguntan después de Dubái, sobre todo por Al Marjan Island y el resort de Wynn. Te explicamos qué está pasando allí, cuánto cuesta y qué riesgos tiene.
 
 [**Pascual Vidal**](https://tuinversionendubai.com/sobre-pascual-vidal/)Consultor inmobiliario en Dubái · RERA #97799 · 15 de noviembre de 2026
 
@@ -41,7 +41,7 @@ Para el inversor, eso significa más turismo internacional, más empleo y más d
 
 ## Precios frente a Dubái
 
-El precio por metro cuadrado en Al Marjan sigue por debajo del de las zonas prime de Dubái frente al mar, como Dubai Marina o Palm Jumeirah. La mayoría de la oferta es **obra nueva con planes de pago**, con entradas del 10–20 % como en Dubái. Cada proyecto tiene sus cifras: te las preparo con la disponibilidad real del momento.
+El precio por metro cuadrado en Al Marjan sigue por debajo del de las zonas prime de Dubái frente al mar, como Dubai Marina o Palm Jumeirah. La mayoría de la oferta es **obra nueva con planes de pago**, con entradas del 10–20 % como en Dubái. Cada proyecto tiene sus cifras: te las preparamos con la disponibilidad real del momento.
 
 ## Los riesgos, sin rodeos
 
@@ -50,7 +50,7 @@ El precio por metro cuadrado en Al Marjan sigue por debajo del de las zonas prim
 - **Mercado más pequeño y menos líquido** que Dubái: revender puede llevar más tiempo.
 - **Fechas de entrega:** como en cualquier obra nueva, revisa el historial del promotor y el contrato.
 
-Mi recomendación: RAK como complemento, no como primera y única inversión si tu presupuesto es ajustado. Si ya tienes algo en Dubái o buscas más potencial de revalorización asumiendo más riesgo, encaja muy bien.
+Nuestra recomendación: RAK como complemento, no como primera y única inversión si tu presupuesto es ajustado. Si ya tienes algo en Dubái o buscas más potencial de revalorización asumiendo más riesgo, encaja muy bien.
 
 ## Cómo se compra
 
@@ -80,7 +80,7 @@ Consultoría gratuita
 
 En 20 minutos vemos tu presupuesto, tu objetivo y qué zonas encajan contigo. Sin compromiso.
 
-[Escríbeme por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
+[Escríbenos por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
 
 Información general orientativa, no asesoramiento fiscal ni legal. Las tasas y normas cambian: confirma siempre las cifras vigentes antes de comprar.
 

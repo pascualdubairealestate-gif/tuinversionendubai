@@ -9,7 +9,7 @@ Guía para inversores · Actualizado el 28 de octubre de 2026
 
 # Golden Visa de Dubái por inversión inmobiliaria: *requisitos*
 
-La Golden Visa te da 10 años de residencia en Emiratos, renovables, para ti y tu familia. Y se puede conseguir comprando una propiedad. Te explico los requisitos, qué propiedades valen y cómo es el proceso.
+La Golden Visa te da 10 años de residencia en Emiratos, renovables, para ti y tu familia. Y se puede conseguir comprando una propiedad. Te explicamos los requisitos, qué propiedades valen y cómo es el proceso.
 
 [**Pascual Vidal**](https://tuinversionendubai.com/sobre-pascual-vidal/)Consultor inmobiliario en Dubái · RERA #97799 · 28 de octubre de 2026
 
@@ -84,7 +84,7 @@ Consultoría gratuita
 
 En 20 minutos vemos tu presupuesto, tu objetivo y qué zonas encajan contigo. Sin compromiso.
 
-[Escríbeme por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
+[Escríbenos por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
 
 Información general orientativa, no asesoramiento fiscal ni legal. Las tasas y normas cambian: confirma siempre las cifras vigentes antes de comprar.
 

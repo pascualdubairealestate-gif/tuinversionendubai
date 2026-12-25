@@ -188,7 +188,7 @@ window.__PV__ = {
   /* ---------- WhatsApp ---------- */
   function initWhatsApp() {
     $$("[data-wa]").forEach(function (a) {
-      var msg = a.getAttribute("data-wa-msg") || "Hola Pascual";
+      var msg = a.getAttribute("data-wa-msg") || "Hola";
       a.href = CFG.whatsappLink || ("https://wa.me/" + CFG.whatsapp + "?text=" + encodeURIComponent(msg));
       a.addEventListener("click", function () { track("whatsapp_click", { ubicacion: a.className }); });
     });
@@ -581,8 +581,8 @@ window.__PV__ = {
           var texts = {
             guia: "¡Hecho! Aquí tienes tu guía.",
             newsletter: "¡Bienvenido! Recibirás el primer boletín el lunes.",
-            consultoria: "Gracias. Te escribo en menos de 24 h para agendar la llamada.",
-            dossier: "Perfecto. Te envío el dossier por email y WhatsApp."
+            consultoria: "Gracias. Te escribimos en menos de 24 h para agendar la llamada.",
+            dossier: "Perfecto. Te enviamos el dossier por email y WhatsApp."
           };
           if (msg) { msg.className = "form-msg ok"; msg.textContent = texts[type] || "¡Enviado!"; }
           form.reset();
@@ -602,7 +602,7 @@ window.__PV__ = {
         };
         var fail = function () {
           if (btn) { btn.disabled = false; btn.innerHTML = label; }
-          if (msg) { msg.className = "form-msg err"; msg.textContent = "No se pudo enviar. Escríbeme por WhatsApp, por favor."; }
+          if (msg) { msg.className = "form-msg err"; msg.textContent = "No se pudo enviar. Escríbenos por WhatsApp, por favor."; }
         };
         sendLead(payload).then(done, fail);
       });

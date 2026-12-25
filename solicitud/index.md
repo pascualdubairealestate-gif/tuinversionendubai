@@ -2,18 +2,18 @@
 title: Solicitar información · Pascual Vidal · Tu inversión en Dubái
 url: https://tuinversionendubai.com/solicitud/
 lang: es
-description: Cuéntame tu caso en 30 segundos y te asesoro sobre tu inversión inmobiliaria en Dubái.
+description: Cuéntanos tu caso en 30 segundos y te asesoramos sobre tu inversión inmobiliaria en Dubái.
 ---
 
 Asesoría gratuita
 
 # Invierte en Dubái *con criterio*
 
-Cuéntame tu caso en 30 segundos y te escribo por WhatsApp para asesorarte, sin compromiso.
+Cuéntanos tu caso en 30 segundos y te escribimos por WhatsApp para asesorarte, sin compromiso.
 
 - Proyectos seleccionados según tu objetivo
 - Sin comisiones para ti: las paga el promotor
-- Te acompaño en todo el proceso, de la reserva a las llaves
+- Te acompañamos en todo el proceso, de la reserva a las llaves
 
 [Desliza](https://tuinversionendubai.com/solicitud/#form)
 

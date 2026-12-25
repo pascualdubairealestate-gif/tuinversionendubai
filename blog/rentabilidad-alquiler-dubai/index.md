@@ -9,7 +9,7 @@ Guía para inversores · Actualizado el 15 de noviembre de 2026
 
 # Rentabilidad del alquiler en Dubái: *cifras reales*
 
-Seguro que has visto anuncios de «rentabilidades de hasta el 20 %» en Dubái. Te explico qué cifras da hoy el mercado, cómo pasar de rentabilidad bruta a neta y qué tipo de propiedad rinde más.
+Seguro que has visto anuncios de «rentabilidades de hasta el 20 %» en Dubái. Te explicamos qué cifras da hoy el mercado, cómo pasar de rentabilidad bruta a neta y qué tipo de propiedad rinde más.
 
 [**Pascual Vidal**](https://tuinversionendubai.com/sobre-pascual-vidal/)Consultor inmobiliario en Dubái · RERA #97799 · 15 de noviembre de 2026
 
@@ -49,7 +49,7 @@ Esa cifra no es la rentabilidad del alquiler. Cuando ves un 15–20 % suele ser 
 - **Rentabilidad sobre lo pagado, no sobre el precio:** si solo has pagado el 20 % y el piso se revaloriza un 4 %, sobre tu dinero eso es un 20 %. El riesgo crece en la misma proporción.
 - **Ingresos brutos de alquiler vacacional** en temporada alta, sin restar gestión, limpieza, suministros ni las semanas vacías.
 
-Mi regla: si alguien te promete una rentabilidad, pídele que te la desglose en **alquiler neto** y **revalorización estimada** por separado. Si no puede, no es una cifra, es publicidad.
+Nuestra regla: si alguien te promete una rentabilidad, pídele que te la desglose en **alquiler neto** y **revalorización estimada** por separado. Si no puede, no es una cifra, es publicidad.
 
 ## De rentabilidad bruta a neta
 
@@ -61,7 +61,7 @@ La rentabilidad bruta es el alquiler anual dividido entre el precio. Para saber 
 - **Mantenimiento** y, en vacacional, limpieza, suministros, internet y la licencia de *holiday home*.
 - **Los gastos de compra** (sobre todo el 4 % del DLD) si quieres calcular la rentabilidad sobre lo que de verdad has invertido.
 
-En la práctica, la neta suele quedar entre 1 y 2,5 puntos por debajo de la bruta. Un apartamento con un 7 % bruto puede dejarte un 5 % neto, que sigue siendo muy buena cifra en un activo en moneda ligada al dólar. Te explico todos los gastos en [cuánto cuesta comprar un piso en Dubái](https://tuinversionendubai.com/blog/cuanto-cuesta-comprar-piso-dubai/).
+En la práctica, la neta suele quedar entre 1 y 2,5 puntos por debajo de la bruta. Un apartamento con un 7 % bruto puede dejarte un 5 % neto, que sigue siendo muy buena cifra en un activo en moneda ligada al dólar. Te explicamos todos los gastos en [cuánto cuesta comprar un piso en Dubái](https://tuinversionendubai.com/blog/cuanto-cuesta-comprar-piso-dubai/).
 
 ## Alquiler anual o vacacional
 
@@ -105,7 +105,7 @@ Consultoría gratuita
 
 En 20 minutos vemos tu presupuesto, tu objetivo y qué zonas encajan contigo. Sin compromiso.
 
-[Escríbeme por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
+[Escríbenos por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
 
 Información general orientativa, no asesoramiento fiscal ni legal. Las tasas y normas cambian: confirma siempre las cifras vigentes antes de comprar.
 

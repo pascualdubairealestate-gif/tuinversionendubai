@@ -9,7 +9,7 @@ Guía para inversores · Actualizado el 28 de octubre de 2026
 
 # Impuestos al invertir en Dubái *siendo español*
 
-«En Dubái no se pagan impuestos» es verdad solo a medias. Emiratos apenas grava la propiedad, pero si eres residente fiscal en España, Hacienda sí quiere saber de tu piso. Te explico qué pagas en cada país.
+«En Dubái no se pagan impuestos» es verdad solo a medias. Emiratos apenas grava la propiedad, pero si eres residente fiscal en España, Hacienda sí quiere saber de tu piso. Te explicamos qué pagas en cada país.
 
 [**Pascual Vidal**](https://tuinversionendubai.com/sobre-pascual-vidal/)Consultor inmobiliario en Dubái · RERA #97799 · 28 de octubre de 2026
 
@@ -19,7 +19,7 @@ Guía para inversores · Actualizado el 28 de octubre de 2026
 2. [Qué tienes que declarar en España](https://tuinversionendubai.com/blog/impuestos-invertir-dubai-espanol/#espana)
 3. [El convenio de doble imposición España–Emiratos](https://tuinversionendubai.com/blog/impuestos-invertir-dubai-espanol/#convenio)
 4. [¿Y si me voy a vivir a Dubái?](https://tuinversionendubai.com/blog/impuestos-invertir-dubai-espanol/#residencia)
-5. [Mis consejos prácticos](https://tuinversionendubai.com/blog/impuestos-invertir-dubai-espanol/#consejos)
+5. [Nuestros consejos prácticos](https://tuinversionendubai.com/blog/impuestos-invertir-dubai-espanol/#consejos)
 
 **En resumen**
 
@@ -59,7 +59,7 @@ Si trasladas tu residencia fiscal a Emiratos, dejas de tributar en España por t
 
 Además, cambiar de residencia tiene sus propias reglas y su papeleo. Si es tu plan, prepáralo con tiempo y con un asesor.
 
-## Mis consejos prácticos
+## Nuestros consejos prácticos
 
 - Guarda todos los justificantes: contrato, pagos al promotor, recibos del DLD y facturas de gastos. Te servirán para la declaración y para calcular la plusvalía al vender.
 - Lleva el alquiler por una cuenta separada: facilita mucho el IRPF.
@@ -86,7 +86,7 @@ Consultoría gratuita
 
 En 20 minutos vemos tu presupuesto, tu objetivo y qué zonas encajan contigo. Sin compromiso.
 
-[Escríbeme por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
+[Escríbenos por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
 
 Información general orientativa, no asesoramiento fiscal ni legal. Las tasas y normas cambian: confirma siempre las cifras vigentes antes de comprar.
 
