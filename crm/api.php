@@ -455,6 +455,11 @@ if ($action === 'templates') {
     with_lock('config', function () { $c = config(); $c['tpl_sincontacto'] = 1; store_write('config', $c); });
     if (!in_array('tsincontacto', array_column($list, 'id'), true)) { array_unshift($list, SINCONTACTO_TEMPLATE); store_write('plantillas', $list); }
   }
+  // Una sola vez: plantilla para agencias colaboradoras ({agencia} = nombre de la agencia de Referidores)
+  if (empty(config()['tpl_colab'])) {
+    with_lock('config', function () { $c = config(); $c['tpl_colab'] = 1; store_write('config', $c); });
+    if (!in_array('tcolab', array_column($list, 'id'), true)) { $list[] = COLAB_TEMPLATE; store_write('plantillas', $list); }
+  }
   if (empty(config()['tpl_meta'])) {
     with_lock('config', function () { $c = config(); $c['tpl_meta'] = 1; store_write('config', $c); });
     if (!in_array('tmeta', array_column($list, 'id'), true)) { $list[] = META_TEMPLATE; store_write('plantillas', $list); }
