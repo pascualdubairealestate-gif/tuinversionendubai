@@ -9,7 +9,7 @@ description: Invierte en Dubái con Pascual Vidal, consultor español (RERA #977
 
 con **asesores que hablan tu idioma**
 
-Te asesoro como consultor, no como comercial. Elegimos juntos la propiedad adecuada y, una vez eres propietario, estamos ahí para siempre.
+Te asesoramos como consultores, no como comerciales. Elegimos juntos la propiedad adecuada y, una vez eres propietario, estamos ahí para siempre.
 
 [Agenda tu consultoría gratuita](https://tuinversionendubai.com/#contacto)
 [Escríbeme por WhatsApp](https://wa.me/message/QI3A7Q5BXFTCA1)
