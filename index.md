@@ -20,7 +20,7 @@ Te asesoro como consultor, no como comercial. Elegimos juntos la propiedad adecu
 
 **Disponible esta semana**Llamada de 20 min sin compromiso
 
-Sobre mí
+Sobre nosotros
 
 ## Tras tres años en el mercado, siempre he visto *el mismo problema.*
 
