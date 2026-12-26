@@ -219,7 +219,7 @@ if ($action === 'state') {
   $agencia = $g ? null : ['on' => !empty($cfg['agencia_clave']), 'cola' => count(store_read('agencia_cola', [])), 'ultimo' => $alog[0] ?? null,
     'clave' => !empty($cfg['agencia_clave']) ? '••••' . substr($cfg['agencia_clave'], -4) : ''];
   json_out(['agencia' => $agencia, 'invitado' => is_guest(), 'guest_on' => !$g && !empty($cfg['guest_hash']),
-    'usuario' => $usr ? ['nombre' => $usr['nombre'], 'editar' => !empty($usr['editar']), 'origenes' => allowed_origins()] : null, 'usuarios' => $g ? [] : public_users()] + array_merge(['leads' => visible_leads(), 'ventas' => visible_sales(), 'hitos' => HITOS, 'stages' => STAGES, 'notify' => $cfg['notify'] ?? '', 'ics' => $cfg['ics'] ?? '', 'feed' => $cfg['feed_key'] ?? '', 'colores' => $cfg['colores'] ?? null, 'evcolores' => (object) store_read('evcolores', []), 'smtp' => $cfg['smtp_user'] ?? '', 'smtp_name' => $cfg['smtp_name'] ?? '', 'smtp_host' => $cfg['smtp_host'] ?? 'smtp.gmail.com', 'smtp_port' => (int) ($cfg['smtp_port'] ?? 465), 'csrf' => csrf()], $g ? ['notify' => '', 'ics' => !empty($cfg['ics']) ? 'oculto' : '', 'feed' => '', 'smtp' => '', 'smtp_name' => '', 'smtp_host' => 'smtp.gmail.com', 'smtp_port' => 465] : []));
+    'usuario' => $usr ? ['nombre' => $usr['nombre'], 'editar' => !empty($usr['editar']), 'origenes' => allowed_origins()] : null, 'usuarios' => $g ? [] : public_users()] + array_merge(['leads' => visible_leads(), 'ventas' => visible_sales(), 'hitos' => HITOS, 'stages' => STAGES, 'notify' => $cfg['notify'] ?? '', 'ics' => $cfg['ics'] ?? '', 'feed' => $cfg['feed_key'] ?? '', 'colores' => $cfg['colores'] ?? null, 'evcolores' => (object) store_read('evcolores', []), 'smtp' => $cfg['smtp_user'] ?? '', 'smtp_name' => $cfg['smtp_name'] ?? '', 'smtp_host' => $cfg['smtp_host'] ?? 'smtp.gmail.com', 'smtp_port' => (int) ($cfg['smtp_port'] ?? 465), 'csrf' => csrf()], $g ? ['notify' => '', 'ics' => !empty($cfg['ics']) ? 'oculto' : '', 'feed' => '', 'smtp' => (!is_guest() && can_write() && !empty($cfg['smtp_pass'])) ? ($cfg['smtp_user'] ?? '') : '', 'smtp_name' => '', 'smtp_host' => 'smtp.gmail.com', 'smtp_port' => 465] : []));
 }
 
 if ($action === 'save' && $method === 'POST') {
@@ -511,12 +511,20 @@ if ($action === 'tpl_save' && $method === 'POST') {
 
 /* ---------- Enviar correo desde el CRM ---------- */
 if ($action === 'mail_send' && $method === 'POST') {
-  require_owner();
+  // Dueño o usuario que puede editar (p. ej. Isabel). Siempre sale desde el buzón conectado en Ajustes.
+  require_auth(true);
   $b = body();
   $cfg = config();
   $to = strtolower(cut($b['to'] ?? '', 160));
-  if ($to === 'yo') $to = $cfg['smtp_user'] ?? '';
+  if ($to === 'yo') { if (!is_owner()) json_out(['error' => 'Solo el administrador puede enviar la prueba'], 403); $to = $cfg['smtp_user'] ?? ''; }
   if (!filter_var($to, FILTER_VALIDATE_EMAIL)) json_out(['error' => 'Email del destinatario no válido'], 422);
+  if (!is_owner()) {
+    // Un usuario solo escribe a contactos que ve o a agencias de Colaboradores
+    $ok = false;
+    foreach (visible_leads() as $l) if (strtolower(trim((string) ($l['email'] ?? ''))) === $to) { $ok = true; break; }
+    if (!$ok) foreach (store_read('referidores', []) as $r) if (strtolower(trim((string) ($r['email'] ?? ''))) === $to) { $ok = true; break; }
+    if (!$ok) json_out(['error' => 'Solo puedes enviar a tus contactos o a agencias de Colaboradores'], 403);
+  }
   $subject = cut($b['asunto'] ?? '', 200);
   $html = (string) ($b['html'] ?? '');
   $text = cut($b['texto'] ?? '', 20000);
@@ -530,8 +538,8 @@ if ($action === 'mail_send' && $method === 'POST') {
   if ($id !== '') {
     $lead = with_lock('leads', function () use ($id, $subject) {
       $leads = store_read('leads', []);
-      foreach ($leads as $i => $l) if ($l['id'] === $id) {
-        activity($leads[$i], '✉ Email enviado: ' . $subject, 'nota');
+      foreach ($leads as $i => $l) if ($l['id'] === $id && lead_visible($l)) {
+        activity($leads[$i], '✉ Email enviado: ' . $subject . (is_owner() ? '' : ' (por ' . (current_user()['nombre'] ?? '') . ')'), 'nota');
         $leads[$i]['actualizado'] = now_iso();
         store_write('leads', $leads);
         return $leads[$i];

@@ -728,7 +728,7 @@
       '<label class="chk"><input type="checkbox" id="m-wa"' + (S.mail.boton ? " checked" : "") + " /> Botón «Escríbeme por WhatsApp»</label></div>" +
       (S.mail.lista.length && !S.mail.boletin ? batchHtml() : "") +
       (S.smtp && !S.mail.boletin && !S.mail.lista.length ? '<div class="m-send"><button class="btn primary" type="button" data-act="mail-send">Enviar ahora</button><span class="muted small">Se envía con diseño desde ' + esc(S.smtp) + "</span></div>" : "") +
-      (!S.smtp ? '<p class="muted small">¿Quieres enviar con un solo botón? <button class="link-btn" type="button" data-act="settings">Conecta tu correo en Ajustes</button>.</p>' : "") +
+      (!S.smtp && !S.usuario ? '<p class="muted small">¿Quieres enviar con un solo botón? <button class="link-btn" type="button" data-act="settings">Conecta tu correo en Ajustes</button>.</p>' : "") +
       '<div class="m-steps"' + (S.mail.lista.length && !S.mail.boletin ? " hidden" : "") + '><b>' + (S.smtp ? "O copia y pega" : "Enviar con diseño") + ':</b> 1) <button class="btn primary sm" type="button" data-act="mail-design">Copiar correo con diseño</button> 2) <button class="btn ghost sm" type="button" data-act="mail-gmail-blank">Abrir Gmail</button> 3) pega en el mensaje con <kbd>Cmd</kbd>+<kbd>V</kbd> (o Ctrl+V).</div>' +
       '<div class="d-actions"' + (S.mail.lista.length && !S.mail.boletin ? " hidden" : "") + '><button class="btn ghost sm" type="button" data-act="mail-gmail">Gmail solo texto</button><button class="btn ghost sm" type="button" data-act="mail-app">Mi app de correo (texto)</button><button class="btn ghost sm" type="button" data-act="mail-copy">Copiar texto</button></div>' +
       '<p class="muted small">Si el destinatario es un contacto o una agencia de Colaboradores, el envío queda anotado en su ficha.</p>' +
@@ -1684,7 +1684,8 @@
     document.body.classList.add("is-user");
     userBadge("👤 " + S.usuario.nombre, "Has entrado con tu acceso");
     var style = document.createElement("style");
-    style.textContent = ".is-user [data-act=settings],.is-user [data-act=mail-send],.is-user [data-act=batch-send],.is-user [data-act=smtp-test]{display:none !important}";
+    // Puede enviar correos (desde el buzón de Ajustes) si su acceso permite editar; Ajustes y la prueba, nunca
+    style.textContent = ".is-user [data-act=settings],.is-user [data-act=smtp-test]" + (S.usuario.editar ? "" : ",.is-user [data-act=mail-send],.is-user [data-act=batch-send],.is-user [data-act=batch-all]") + "{display:none !important}";
     document.head.appendChild(style);
   }
   function guestMode(label) {
