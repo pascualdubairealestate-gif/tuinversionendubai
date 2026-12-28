@@ -829,7 +829,7 @@ function send_file_doc(array $doc, $to, $nombre, $mensaje = '') {
 
 /* ---------- Referidores: agencias inmobiliarias hispanohablantes que nos refieren clientes ---------- */
 const REF_FIELDS = ['agencia' => 160, 'contacto' => 120, 'telefono' => 40, 'email' => 160, 'ciudad' => 80, 'pais' => 80, 'web' => 300, 'maps' => 500, 'notas' => 3000, 'proxima' => 160, 'seguimiento' => 10];
-const REF_STAGES = ['frio' => 'En frío', 'contactado' => '1er correo enviado', 'recordatorio' => '2º correo enviado', 'tercero' => '3er correo enviado', 'interesado' => 'Ha contestado', 'llamada' => 'Llamada realizada', 'firmado' => 'Colaboración firmada', 'refiriendo' => 'Refiriendo clientes', 'descartado' => 'Descartado'];
+const REF_STAGES = ['frio' => 'En frío', 'contactado' => '1er correo enviado', 'recordatorio' => '2º correo enviado', 'interesado' => 'Ha contestado', 'llamada' => 'Llamada realizada', 'firmado' => 'Colaboración firmada', 'refiriendo' => 'Refiriendo clientes', 'descartado' => 'Descartado'];
 
 // Una sola vez: todas las agencias en «Contactado» vuelven a «En frío» (los primeros correos llegaron a spam)
 function refs_reset_frio() {
