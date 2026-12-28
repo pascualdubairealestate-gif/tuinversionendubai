@@ -82,6 +82,7 @@ function con_check(array $a, $who) {
 }
 
 function con_call($name, array $a) {
+  refs_reset_frio();
   $low = function ($x) { return mb_strtolower(is_scalar($x) ? trim((string) $x) : ''); };
   if ($name === 'listar_referidores') {
     $q = $low($a['buscar'] ?? ''); $ci = $low($a['ciudad'] ?? ''); $pa = $low($a['pais'] ?? ''); $et = $low($a['etapa'] ?? '');

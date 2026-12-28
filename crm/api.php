@@ -896,6 +896,7 @@ if ($action === 'prospect_lead' && $method === 'POST') {
 /* ---------- Referidores (la lógica está en lib.php: la comparte el conector de Claude) ---------- */
 if ($action === 'refs') {
   require_auth(false);
+  refs_reset_frio();
   json_out(['referidores' => store_read('referidores', []), 'etapas' => REF_STAGES]);
 }
 

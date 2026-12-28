@@ -920,11 +920,11 @@
     if (hd) hd.textContent = "Envío uno a uno · " + S.mail.lista.filter(function (x) { return S.mail.hechos[x]; }).length + " de " + S.mail.lista.length + " enviados";
   }
 
-  // Anota el envío en la ficha de la agencia; si estaba «En frío», pasa a «Contactado» (igual que al escribirle desde su ficha)
+  // Anota el envío en la ficha de la agencia y la pasa a la siguiente columna de correos (En frío → 1º → 2º → 3º)
   function logRefMail(r, subj) {
     if (!r) return;
-    var patch = { nota: "✉ Email enviado: " + subj };
-    if ((r.etapa || "frio") === "frio") patch.etapa = "contactado";
+    var patch = { nota: "✉ Email enviado: " + subj }, nx = REF_NEXT[r.etapa || "frio"];
+    if (nx) { patch.etapa = nx; r.etapa = nx; }
     saveRef(r.id, patch).catch(function () { toast("No se pudo anotar el envío en la ficha de " + r.agencia, true); });
   }
   function logMail() {
@@ -1502,17 +1502,21 @@
   }
 
   /* ---------- Referidores (agencias que nos refieren clientes) ---------- */
-  var REF_STAGES = { frio: "En frío", contactado: "Contactado", interesado: "Interesado", llamada: "Llamada realizada", firmado: "Colaboración firmada", refiriendo: "Refiriendo clientes", descartado: "Descartado" };
+  var REF_STAGES = { frio: "En frío", contactado: "1er correo enviado", recordatorio: "2º correo enviado", tercero: "3er correo enviado", interesado: "Ha contestado", llamada: "Llamada realizada", firmado: "Colaboración firmada", refiriendo: "Refiriendo clientes", descartado: "Descartado" };
   var REF_HINT = {
-    frio: "Encontrada, aún sin escribir",
-    contactado: "Primer mensaje enviado",
-    interesado: "Ha respondido con interés",
+    frio: "Aún sin escribir · enviar el correo corto",
+    contactado: "Correo corto enviado · si no contesta, el recordatorio",
+    recordatorio: "Recordatorio enviado · si no contesta, el 3º",
+    tercero: "Último intento enviado",
+    interesado: "Ha respondido: muévela aquí",
     llamada: "Ya hemos hablado",
     firmado: "Acuerdo de colaboración firmado",
     refiriendo: "Ya nos ha pasado clientes",
     descartado: "No sigue adelante"
   };
-  var REF_COLOR = { frio: "#8a97ab", contactado: "#2f7de1", interesado: "#13a1a1", llamada: "#8a5cd1", firmado: "#f7931e", refiriendo: "#1f9d63", descartado: "#9aa1ab" };
+  var REF_COLOR = { frio: "#8a97ab", contactado: "#2f7de1", recordatorio: "#5b6ee8", tercero: "#7a5ce0", interesado: "#13a1a1", llamada: "#8a5cd1", firmado: "#f7931e", refiriendo: "#1f9d63", descartado: "#9aa1ab" };
+  // Al enviar un correo a una agencia, avanza sola a la siguiente columna de correos
+  var REF_NEXT = { frio: "contactado", contactado: "recordatorio", recordatorio: "tercero" };
   function refMsg(r) {
     var n = r.contacto ? r.contacto.split(" ")[0] : "";
     return "Hola" + (n ? " " + n : "") + ", ¿qué tal? Soy Pascual Vidal, asesor inmobiliario español en Dubái (licencia RERA). Trabajo con inversores hispanohablantes y busco agencias como " + (r.agencia || "la vuestra") +
@@ -1546,6 +1550,7 @@
     var l = S.tpls || [], byId = function (id) { return l.filter(function (t) { return t.id === id; })[0]; };
     var et = (r && r.etapa) || "frio";
     if (et === "contactado" && byId("tagrecord")) return byId("tagrecord");
+    if (et === "recordatorio") return byId("tagtercero") || null; // 3er correo: aún sin plantilla fija
     if (byId("tagcorto")) return byId("tagcorto");
     return l.filter(function (t) { return t.id !== "tcolab" && (t.cuerpo || "").indexOf("la confianza de tus clientes") > -1; })[0] || l.filter(function (t) { return t.id === "tcolab"; })[0];
   }
@@ -1940,15 +1945,16 @@
           var tp = colabTpl(r3);
           S.mail.to = r3.agencia + " <" + r3.email.toLowerCase() + ">"; S.mail.boletin = false; S.mail.lista = []; S.mail.hechos = {};
           if (tp) { S.mail.tpl = tp.id; S.mail.asunto = tp.asunto; S.mail.cuerpo = tp.cuerpo; S.mail.imagen = tp.imagen || ""; S.mail.boton = !!tp.boton; S.mail.simple = !!tp.simple; }
+          else { S.mail.tpl = ""; S.mail.asunto = ""; S.mail.cuerpo = ""; S.mail.imagen = ""; S.mail.boton = false; S.mail.simple = true; }
           if (location.hash === "#correo") go("correo"); else location.hash = "#correo";
-          if (!tp) toast("No encuentro la plantilla de colaboradores: elige una a la izquierda", true);
+          if (!tp) toast((r3.etapa === "recordatorio" ? "Este sería el 3er correo: " : "") + "elige la plantilla a la izquierda", true);
         }, function (err) { toast(err.message, true); });
         return;
       }
       if (a === "ref-wa") {
-        // Al escribirles por primera vez, pasa sola a «Contactado» (el enlace se abre igual)
+        // Anota el WhatsApp en la ficha (las columnas de correos solo avanzan al enviar un correo)
         var rid2 = $("#ref-form [name=rid]").value, r2 = refById(rid2);
-        if (r2 && (r2.etapa || "frio") === "frio") saveRef(rid2, { etapa: "contactado", nota: "Primer mensaje enviado por WhatsApp" }).then(function () { if (S.page === "referidores") renderRefs(); if (S.open === "_r" + rid2 && !S.dirty) openRef(rid2); }, function () {});
+        if (r2) saveRef(rid2, { nota: "WhatsApp abierto" }).then(function () { if (S.page === "referidores") renderRefs(); if (S.open === "_r" + rid2 && !S.dirty) openRef(rid2); }, function () {});
         return;
       }
       if (a === "guest-off" && confirm("¿Quitar el acceso de invitado? Quien esté dentro como invitado saldrá del CRM.")) {
