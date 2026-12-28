@@ -9,7 +9,7 @@
     page: "inicio", q: "", origen: "", etapa: "", hoy: false, vista: savedView(), orden: savedSort().por, dir: savedSort().dir, plegadas: savedFolds(),
     open: null, dirty: false,
     cal: {}, calErr: "", month: null, day: null, calView: savedCalView(),
-    tpls: null, docs: null, carpetas: [], carpeta: "", newFolder: false, docSort: "fecha", docDir: "desc", mail: { to: "", tpl: "", asunto: "", cuerpo: "", boletin: false, imagen: "", boton: false, lista: [], hechos: {}, forEmail: "" }
+    tpls: null, docs: null, carpetas: [], carpeta: "", newFolder: false, docSort: "fecha", docDir: "desc", mail: { to: "", tpl: "", asunto: "", cuerpo: "", boletin: false, imagen: "", boton: false, simple: false, lista: [], hechos: {}, forEmail: "" }
   };
   var PAGES = { inicio: "Inicio", contactos: "Contactos", ventas: "Ventas", referidores: "Colaboradores", correo: "Correo", calendario: "Calendario", documentos: "Documentos" };
   var STAGE_HINT = {
@@ -724,12 +724,13 @@
       '<label class="chk"><input type="checkbox" id="m-bol"' + (S.mail.boletin ? " checked" : "") + " /> Enviar a todos los suscritos al boletín (" + subs.length + ") en copia oculta</label>" +
       '<label class="f"><span>Asunto</span><input id="m-asunto" value="' + esc(S.mail.asunto) + '" /></label>' +
       '<label class="f"><span>Mensaje</span><textarea id="m-cuerpo" rows="12">' + esc(S.mail.cuerpo) + "</textarea></label>" +
-      '<div class="m-opts"><label class="chk"><input type="checkbox" id="m-img"' + (S.mail.imagen ? " checked" : "") + " /> Foto de Dubái</label>" +
-      '<label class="chk"><input type="checkbox" id="m-wa"' + (S.mail.boton ? " checked" : "") + " /> Botón «Escríbeme por WhatsApp»</label></div>" +
+      '<div class="m-opts"><label class="chk"><input type="checkbox" id="m-simple"' + (S.mail.simple ? " checked" : "") + " /> Correo sencillo, sin diseño (llega mejor, no parece publicidad)</label>" +
+      '<label class="chk"' + (S.mail.simple ? " hidden" : "") + '><input type="checkbox" id="m-img"' + (S.mail.imagen ? " checked" : "") + " /> Foto de Dubái</label>" +
+      '<label class="chk"' + (S.mail.simple ? " hidden" : "") + '><input type="checkbox" id="m-wa"' + (S.mail.boton ? " checked" : "") + " /> Botón «Escríbeme por WhatsApp»</label></div>" +
       (S.mail.lista.length && !S.mail.boletin ? batchHtml() : "") +
       (S.smtp && !S.mail.boletin && !S.mail.lista.length ? '<div class="m-send"><button class="btn primary" type="button" data-act="mail-send">Enviar ahora</button><span class="muted small">Se envía con diseño desde ' + esc(S.smtp) + "</span></div>" : "") +
       (!S.smtp && !S.usuario ? '<p class="muted small">¿Quieres enviar con un solo botón? <button class="link-btn" type="button" data-act="settings">Conecta tu correo en Ajustes</button>.</p>' : "") +
-      '<div class="m-steps"' + (S.mail.lista.length && !S.mail.boletin ? " hidden" : "") + '><b>' + (S.smtp ? "O copia y pega" : "Enviar con diseño") + ':</b> 1) <button class="btn primary sm" type="button" data-act="mail-design">Copiar correo con diseño</button> 2) <button class="btn ghost sm" type="button" data-act="mail-gmail-blank">Abrir Gmail</button> 3) pega en el mensaje con <kbd>Cmd</kbd>+<kbd>V</kbd> (o Ctrl+V).</div>' +
+      '<div class="m-steps"' + (S.mail.lista.length && !S.mail.boletin ? " hidden" : "") + '><b>' + (S.smtp ? "O copia y pega" : "Enviar con diseño") + ':</b> 1) <button class="btn primary sm" type="button" data-act="mail-design">' + (S.mail.simple ? "Copiar correo" : "Copiar correo con diseño") + '</button> 2) <button class="btn ghost sm" type="button" data-act="mail-gmail-blank">Abrir Gmail</button> 3) pega en el mensaje con <kbd>Cmd</kbd>+<kbd>V</kbd> (o Ctrl+V).</div>' +
       '<div class="d-actions"' + (S.mail.lista.length && !S.mail.boletin ? " hidden" : "") + '><button class="btn ghost sm" type="button" data-act="mail-gmail">Gmail solo texto</button><button class="btn ghost sm" type="button" data-act="mail-app">Mi app de correo (texto)</button><button class="btn ghost sm" type="button" data-act="mail-copy">Copiar texto</button></div>' +
       '<p class="muted small">Si el destinatario es un contacto o una agencia de Colaboradores, el envío queda anotado en su ficha.</p>' +
       "</form>" +
@@ -813,6 +814,13 @@
   function linkify(t) {
     return t.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)»])/g, '<a href="$1" style="color:#b35f00;">$1</a>').replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); // **texto** = negrita
   }
+  // Correo sencillo: como uno escrito a mano en Gmail (sin colores, tablas, foto ni botón). Llega mejor a la bandeja de entrada.
+  function simpleHtml() {
+    var e = function (x) { return esc(x); };
+    return '<div dir="ltr">' + mailParts().raw.replace(/\r/g, "").replace(/^\s*\[foto\]\s*$/gim, "").split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(Boolean).map(function (p) {
+      return "<div>" + linkify(e(p)).replace(/\n/g, "<br>") + "</div><div><br></div>";
+    }).join("").replace(/<div><br><\/div>$/, "") + "</div>";
+  }
   function mailParts() {
     var tg = mailTarget(), vars = S.mail.boletin ? {} : mailVars(tg);
     var subj = fillVars(S.mail.asunto, vars), body = fillVars(S.mail.cuerpo, vars);
@@ -821,6 +829,7 @@
     return { subj: subj, body: body.replace(/\*\*(.+?)\*\*/g, "$1").replace(/^\s*\[foto\]\s*\n?/gim, ""), raw: body };
   }
   function designHtml(preview) {
+    if (S.mail.simple) return simpleHtml();
     var f = "font-family:Helvetica,Arial,sans-serif;";
     var img = S.mail.imagen ? (preview && window.CRM_PREVIEW_IMG ? window.CRM_PREVIEW_IMG : (/^https?:/.test(S.mail.imagen) ? S.mail.imagen : location.origin + S.mail.imagen)) : "";
     var paras = mailParts().raw.replace(/\r/g, "").split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(Boolean);
@@ -935,6 +944,7 @@
       '<label class="f"><span>Nombre de la plantilla</span><input name="nombre" required value="' + esc(t.nombre) + '" /></label>' +
       '<label class="f"><span>Asunto</span><input name="asunto" value="' + esc(t.asunto) + '" /></label>' +
       '<label class="f"><span>Mensaje</span><textarea name="cuerpo" rows="14">' + esc(t.cuerpo) + "</textarea></label>" +
+      '<label class="chk"><input type="checkbox" name="simple"' + (t.simple ? " checked" : "") + " /> Correo sencillo, sin diseño (como escrito a mano: llega mejor y no parece publicidad)</label>" +
       '<label class="chk"><input type="checkbox" name="imagen" value="' + esc(t.imagen || EMAIL_IMG) + '"' + (t.imagen ? " checked" : "") + " /> Incluir la foto de Dubái</label>" +
       '<label class="chk"><input type="checkbox" name="boton"' + (t.boton ? " checked" : "") + " /> Incluir el botón «Escríbeme por WhatsApp»</label>" +
       '<p class="muted small">Consejos de diseño: deja una línea en blanco entre párrafos; las líneas que empiezan por «· » salen como lista destacada; el párrafo que empieza por «Un abrazo» se convierte en tu firma.</p>' +
@@ -1532,8 +1542,11 @@
   function refById(id) { return (S.refs || []).filter(function (r) { return r.id === id; })[0]; }
   function refWa(r, withMsg) { var w = waLink(r.telefono); return w ? w + (withMsg ? "?text=" + encodeURIComponent(refMsg(r)) : "") : ""; }
   // La plantilla de colaboradores: la que tiene el texto «la confianza de tus clientes» o, si no, la del CRM
-  function colabTpl() {
-    var l = S.tpls || [];
+  function colabTpl(r) {
+    var l = S.tpls || [], byId = function (id) { return l.filter(function (t) { return t.id === id; })[0]; };
+    var et = (r && r.etapa) || "frio";
+    if (et === "contactado" && byId("tagrecord")) return byId("tagrecord");
+    if (byId("tagcorto")) return byId("tagcorto");
     return l.filter(function (t) { return t.id !== "tcolab" && (t.cuerpo || "").indexOf("la confianza de tus clientes") > -1; })[0] || l.filter(function (t) { return t.id === "tcolab"; })[0];
   }
   function refFiltered() {
@@ -1924,9 +1937,9 @@
         if (S.dirty && !confirm("Tienes cambios sin guardar. ¿Ir a Correo igualmente?")) return;
         closeDrawer(true);
         (S.tpls ? Promise.resolve() : api("templates").then(function (j) { S.tpls = j.plantillas; })).then(function () {
-          var tp = colabTpl();
+          var tp = colabTpl(r3);
           S.mail.to = r3.agencia + " <" + r3.email.toLowerCase() + ">"; S.mail.boletin = false; S.mail.lista = []; S.mail.hechos = {};
-          if (tp) { S.mail.tpl = tp.id; S.mail.asunto = tp.asunto; S.mail.cuerpo = tp.cuerpo; S.mail.imagen = tp.imagen || ""; S.mail.boton = !!tp.boton; }
+          if (tp) { S.mail.tpl = tp.id; S.mail.asunto = tp.asunto; S.mail.cuerpo = tp.cuerpo; S.mail.imagen = tp.imagen || ""; S.mail.boton = !!tp.boton; S.mail.simple = !!tp.simple; }
           if (location.hash === "#correo") go("correo"); else location.hash = "#correo";
           if (!tp) toast("No encuentro la plantilla de colaboradores: elige una a la izquierda", true);
         }, function (err) { toast(err.message, true); });
@@ -2185,7 +2198,7 @@
     if (tpl) {
       var tp = S.tpls.filter(function (x) { return x.id === tpl.getAttribute("data-tpl"); })[0];
       S.mail.tpl = tp.id; S.mail.asunto = tp.asunto; S.mail.cuerpo = tp.cuerpo;
-      S.mail.imagen = tp.imagen || ""; S.mail.boton = !!tp.boton;
+      S.mail.imagen = tp.imagen || ""; S.mail.boton = !!tp.boton; S.mail.simple = !!tp.simple;
       renderMail();
       return;
     }
@@ -2307,7 +2320,7 @@
     if (fid === "tpl-form") {
       e.preventDefault();
       var data = {};
-      $$("[name]", f).forEach(function (x) { data[x.name] = x.type === "checkbox" ? (x.checked ? (x.name === "boton" ? true : x.value) : "") : x.value; });
+      $$("[name]", f).forEach(function (x) { data[x.name] = x.type === "checkbox" ? (x.checked ? (x.name === "boton" || x.name === "simple" ? true : x.value) : "") : x.value; });
       api("tpl_save", data).then(function (j) { S.tpls = j.plantillas; S.dirty = false; closeDrawer(true); renderMail(); toast("Plantilla guardada"); })
         .catch(function (err) { toast(err.message, true); });
     }
@@ -2369,6 +2382,7 @@
     if (t.id === "m-bol") { S.mail.boletin = t.checked; renderMail(); }
     if (t.id === "m-img") { S.mail.imagen = t.checked ? (S.mail.imagen || EMAIL_IMG) : ""; refreshPreview(); }
     if (t.id === "m-wa") { S.mail.boton = t.checked; refreshPreview(); }
+    if (t.id === "m-simple") { S.mail.simple = t.checked; renderMail(); }
     if (t.id === "pick-etapa" || t.id === "pick-origen") filterPicker();
     if (t.classList.contains("cr-c")) t.parentNode.querySelector(".cr-dot").style.background = PALETA[t.value][0];
     if (t.id === "smtp-prov") {

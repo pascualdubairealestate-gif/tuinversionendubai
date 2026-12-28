@@ -485,6 +485,17 @@ if ($action === 'templates') {
       return $list;
     });
   }
+  // Una sola vez: los dos correos cortos para agencias (sin diseño, para que no caigan en spam)
+  if (empty(config()['tpl_agencias_corto'])) {
+    with_lock('config', function () { $c = config(); $c['tpl_agencias_corto'] = 1; store_write('config', $c); });
+    $list = with_lock('plantillas', function () {
+      $list = store_read('plantillas', default_templates());
+      $ids = array_column($list, 'id');
+      foreach ([AGENCIAS_RECORD_TEMPLATE, AGENCIAS_CORTO_TEMPLATE] as $t) if (!in_array($t['id'], $ids, true)) array_unshift($list, $t);
+      store_write('plantillas', $list);
+      return $list;
+    });
+  }
   if (empty(config()['tpl_meta'])) {
     with_lock('config', function () { $c = config(); $c['tpl_meta'] = 1; store_write('config', $c); });
     if (!in_array('tmeta', array_column($list, 'id'), true)) { $list[] = META_TEMPLATE; store_write('plantillas', $list); }
@@ -498,7 +509,7 @@ if ($action === 'tpl_save' && $method === 'POST') {
   $list = with_lock('plantillas', function () use ($b) {
     $list = store_read('plantillas', default_templates());
     $t = ['id' => cut($b['id'] ?? '', 20) ?: 't' . bin2hex(random_bytes(4)), 'nombre' => cut($b['nombre'] ?? '', 120) ?: 'Sin nombre', 'asunto' => cut($b['asunto'] ?? '', 200), 'cuerpo' => cut($b['cuerpo'] ?? '', 8000),
-      'imagen' => preg_match('#^(https://|/)[^\s"<>]+$#', cut($b['imagen'] ?? '', 300)) ? cut($b['imagen'], 300) : '', 'boton' => !empty($b['boton'])];
+      'imagen' => preg_match('#^(https://|/)[^\s"<>]+$#', cut($b['imagen'] ?? '', 300)) ? cut($b['imagen'], 300) : '', 'boton' => !empty($b['boton']), 'simple' => !empty($b['simple'])];
     $found = false;
     foreach ($list as $i => $x) if ($x['id'] === $t['id']) { $list[$i] = $t; $found = true; }
     if (!empty($b['borrar'])) $list = array_values(array_filter($list, function ($x) use ($t) { return $x['id'] !== $t['id']; }));
