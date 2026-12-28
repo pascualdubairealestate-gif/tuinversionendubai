@@ -2122,14 +2122,22 @@
       if (a === "batch-all") {
         var pend = S.mail.lista.filter(function (x) { return S.mail.hechos[x] !== "sent"; });
         if (!pend.length) { toast("Ya se han enviado todos"); return; }
-        if (!confirm("¿Enviar el correo a " + pend.length + " contactos, uno a uno?")) return;
+        // Entre correo y correo espera 45–90 s al azar: muchos correos iguales seguidos es una señal de spam
+        var mins = Math.ceil(pend.length * 67 / 60);
+        if (!confirm("¿Enviar el correo a " + pend.length + " contactos, uno a uno?" + (pend.length > 1 ? "\n\nPara que no lleguen a spam, se envían espaciados (uno cada minuto, más o menos): tardará unos " + mins + " min. Deja esta pestaña abierta." : ""))) return;
         act.disabled = true;
         var okN = 0, fail = 0;
-        pend.reduce(function (p, em) {
-          return p.then(function () {
+        var pause = function () {
+          return new Promise(function (r) {
+            var left = 45 + Math.floor(Math.random() * 46);
+            var tick = function () { if (left <= 0) return r(); act.textContent = "Siguiente en " + left + " s · " + (okN + fail) + " de " + pend.length; left--; setTimeout(tick, 1000); };
+            tick();
+          });
+        };
+        pend.reduce(function (p, em, i) {
+          return p.then(function () { return i ? pause() : null; }).then(function () {
             act.textContent = "Enviando " + (okN + fail + 1) + " de " + pend.length + "…";
-            return sendNow(em).then(function () { okN++; markSent(em); }, function (err) { fail++; toast(em + ": " + err.message, true); })
-              .then(function () { return new Promise(function (r) { setTimeout(r, 1200); }); });
+            return sendNow(em).then(function () { okN++; markSent(em); }, function (err) { fail++; toast(em + ": " + err.message, true); });
           });
         }, Promise.resolve()).then(function () {
           act.disabled = false; act.textContent = "Enviar a todos (" + S.mail.lista.length + ")";
